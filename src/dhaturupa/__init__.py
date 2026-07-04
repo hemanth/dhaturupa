@@ -4,7 +4,7 @@ Generates conjugation tables for Sanskrit verb roots across
 all tenses (lakāras), persons (puruṣa), and numbers (vacana).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from dhaturupa.conjugation import conjugate, get_all_lakaras
 from dhaturupa.core import get_dhatu_info, list_dhatus, search_dhatus

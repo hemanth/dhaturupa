@@ -3,7 +3,7 @@
 Sanskrit verb conjugation. Give it a root, get back the full paradigm.
 
 ```bash
-pip install -e .
+pip install dhaturupa
 ```
 
 ## Quick start
