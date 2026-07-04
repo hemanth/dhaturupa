@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dhaturupa"
+version = "0.1.0"
+description = "A Python package for Sanskrit verb conjugation (dhāturūpa) - generates conjugation tables for Sanskrit verb roots across all tenses and moods"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    {name = "dhaturupa contributors"}
+]
+keywords = ["sanskrit", "verb-conjugation", "dhaturupa", "linguistics", "nlp", "panini"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.scripts]
+dhaturupa = "dhaturupa.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/user/dhaturupa"
+Issues = "https://github.com/user/dhaturupa/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
