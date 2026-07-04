@@ -35,6 +35,10 @@ def main():
     search_parser = subparsers.add_parser('search', aliases=['s'], help='Search dhatus')
     search_parser.add_argument('query', help='Search query (matches root or meaning)')
 
+    # root command
+    root_parser = subparsers.add_parser('root', aliases=['r'], help='Find the root of a conjugated form')
+    root_parser.add_argument('form', help='A conjugated verb form (e.g., bhavati, gacchati)')
+
     args = parser.parse_args()
 
     if args.command is None:
@@ -49,6 +53,8 @@ def main():
         _handle_list(args)
     elif args.command in ('search', 's'):
         _handle_search(args)
+    elif args.command in ('root', 'r'):
+        _handle_root(args)
 
 
 def _handle_conjugate(args):
@@ -151,5 +157,21 @@ def _handle_search(args):
     print()
 
 
+def _handle_root(args):
+    from dhaturupa.reverse import get_root
+    results = get_root(args.form)
+    if not results:
+        print(f"No root found for '{args.form}'.", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"\n  Root analysis for '{args.form}': {len(results)} match(es)\n")
+    for r in results:
+        print(f"  √{r['dhatu']:8s}  ({r['meaning']})")
+        print(f"    Gaṇa {r['gana']} ({r['gana_name']}), {r['lakara']}, "
+              f"{r['purusha']} puruṣa, {r['vacana']}, {r['pada']}")
+    print()
+
+
 if __name__ == '__main__':
     main()
+

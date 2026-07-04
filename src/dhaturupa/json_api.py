@@ -82,3 +82,14 @@ def search_dhatus_json(
 ) -> str:
     """Like ``search_dhatus()`` but returns a JSON string."""
     return _to_json(search_dhatus(query), pretty=pretty)
+
+
+def get_root_json(
+    form: str,
+    *,
+    pretty: bool = False,
+) -> str:
+    """Like ``get_root()`` but returns a JSON string."""
+    from dhaturupa.reverse import get_root
+    return _to_json(get_root(form), pretty=pretty)
+

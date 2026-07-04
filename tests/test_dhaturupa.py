@@ -356,3 +356,52 @@ class TestJsonApi:
         assert 'bhū' in result  # not escaped as \\u
         assert 'bhavati' in result
 
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Reverse lookup
+# ═══════════════════════════════════════════════════════════════════════════
+
+from dhaturupa.reverse import get_root, get_root_summary
+from dhaturupa.json_api import get_root_json
+
+
+class TestReverseLookup:
+    """Test form → root reverse lookup."""
+
+    def test_bhavati(self):
+        results = get_root('bhavati')
+        assert len(results) >= 1
+        assert results[0]['dhatu'] == 'bhū'
+        assert results[0]['lakara'] == 'laṭ'
+        assert results[0]['purusha'] == 'prathama'
+        assert results[0]['vacana'] == 'ekavacana'
+
+    def test_gacchati(self):
+        results = get_root('gacchati')
+        assert any(r['dhatu'] == 'gam' for r in results)
+
+    def test_karoti(self):
+        results = get_root('karoti')
+        assert any(r['dhatu'] == 'kṛ' for r in results)
+
+    def test_imperative_form(self):
+        results = get_root('bhavatu')
+        assert any(r['dhatu'] == 'bhū' and r['lakara'] == 'loṭ' for r in results)
+
+    def test_not_found(self):
+        results = get_root('xyznotaword')
+        assert results == []
+
+    def test_get_root_summary(self):
+        summaries = get_root_summary('bhavati')
+        assert len(summaries) >= 1
+        assert '√bhū' in summaries[0]
+        assert 'laṭ' in summaries[0]
+
+    def test_get_root_json(self):
+        result = get_root_json('bhavati')
+        parsed = json.loads(result)
+        assert isinstance(parsed, list)
+        assert parsed[0]['dhatu'] == 'bhū'
+
+

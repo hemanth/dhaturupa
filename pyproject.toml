@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dhaturupa"
-version = "0.1.1"
+version = "0.2.0"
 description = "A Python package for Sanskrit verb conjugation (dhāturūpa) - generates conjugation tables for Sanskrit verb roots across all tenses and moods"
 readme = "README.md"
 requires-python = ">=3.10"
