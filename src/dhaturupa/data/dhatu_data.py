@@ -48,6 +48,9 @@ DHATU_DATA: dict[str, dict] = {
     'kṣi':   {'gana': 1, 'pada': 'P', 'meaning': 'to destroy',          'root_vowel': 'i'},
     'budh':  {'gana': 1, 'pada': 'U', 'meaning': 'to know, to awaken',  'root_vowel': 'u'},
     'smṛ':   {'gana': 1, 'pada': 'P', 'meaning': 'to remember',         'root_vowel': 'ṛ'},
+    'pā':    {'gana': 1, 'pada': 'P', 'meaning': 'to drink',            'root_vowel': 'ā'},
+    'pat':   {'gana': 1, 'pada': 'P', 'meaning': 'to fall',             'root_vowel': 'a'},
+    'vṛt':   {'gana': 1, 'pada': 'A', 'meaning': 'to exist',            'root_vowel': 'ṛ'},
 
     # ── Gaṇa 2 — adādi (no vikaraṇa) ────────────────────────────────────
     'ad':    {'gana': 2, 'pada': 'P', 'meaning': 'to eat',              'root_vowel': 'a'},
@@ -58,13 +61,16 @@ DHATU_DATA: dict[str, dict] = {
     'śī':    {'gana': 2, 'pada': 'A', 'meaning': 'to sleep, to lie down','root_vowel': 'ī'},
     'dviṣ':  {'gana': 2, 'pada': 'U', 'meaning': 'to hate',             'root_vowel': 'i'},
     'vid':   {'gana': 2, 'pada': 'P', 'meaning': 'to know',             'root_vowel': 'i'},
+    'yā':    {'gana': 2, 'pada': 'P', 'meaning': 'to go',               'root_vowel': 'ā'},
+    'vac':   {'gana': 2, 'pada': 'P', 'meaning': 'to speak',            'root_vowel': 'a'},
 
     # ── Gaṇa 3 — juhotyādi (reduplication) ───────────────────────────────
     'hu':    {'gana': 3, 'pada': 'P', 'meaning': 'to sacrifice, to offer','root_vowel': 'u'},
-    'dā':    {'gana': 3, 'pada': 'P', 'meaning': 'to give',              'root_vowel': 'ā'},
+    'dā':    {'gana': 3, 'pada': 'U', 'meaning': 'to give',              'root_vowel': 'ā'},
     'dhā':   {'gana': 3, 'pada': 'U', 'meaning': 'to place, to hold',    'root_vowel': 'ā'},
     'mā':    {'gana': 3, 'pada': 'A', 'meaning': 'to measure',           'root_vowel': 'ā'},
     'hā':    {'gana': 3, 'pada': 'P', 'meaning': 'to abandon, to leave', 'root_vowel': 'ā'},
+    'bhī':   {'gana': 3, 'pada': 'P', 'meaning': 'to fear',              'root_vowel': 'ī'},
 
     # ── Gaṇa 4 — divādi (vikaraṇa: ya) ──────────────────────────────────
     'div':   {'gana': 4, 'pada': 'P', 'meaning': 'to play, to shine',   'root_vowel': 'i'},
@@ -79,6 +85,7 @@ DHATU_DATA: dict[str, dict] = {
     'kṣam':  {'gana': 4, 'pada': 'A', 'meaning': 'to tolerate, to forgive','root_vowel': 'a'},
     'śam':   {'gana': 4, 'pada': 'P', 'meaning': 'to be calm',          'root_vowel': 'a'},
     'dam':   {'gana': 4, 'pada': 'P', 'meaning': 'to tame',             'root_vowel': 'a'},
+    'yudh':  {'gana': 4, 'pada': 'A', 'meaning': 'to fight',            'root_vowel': 'u'},
 
     # ── Gaṇa 5 — svādi (vikaraṇa: nu) ───────────────────────────────────
     'su':    {'gana': 5, 'pada': 'U', 'meaning': 'to press out (soma)', 'root_vowel': 'u'},
@@ -89,18 +96,18 @@ DHATU_DATA: dict[str, dict] = {
     'ṛ':     {'gana': 5, 'pada': 'P', 'meaning': 'to go, to move',      'root_vowel': 'ṛ'},
 
     # ── Gaṇa 6 — tudādi (vikaraṇa: a, *no* guṇa) ───────────────────────
-    'tud':   {'gana': 6, 'pada': 'P', 'meaning': 'to strike, to push',  'root_vowel': 'u'},
+    'tud':   {'gana': 6, 'pada': 'U', 'meaning': 'to strike, to push',  'root_vowel': 'u'},
     'viś':   {'gana': 6, 'pada': 'P', 'meaning': 'to enter',            'root_vowel': 'i'},
     'likh':  {'gana': 6, 'pada': 'P', 'meaning': 'to write, to scratch','root_vowel': 'i'},
     'muc':   {'gana': 6, 'pada': 'U', 'meaning': 'to release, to free', 'root_vowel': 'u'},
     'pṛcch': {'gana': 6, 'pada': 'P', 'meaning': 'to ask',              'root_vowel': 'ṛ'},
-    'kṛṣ':   {'gana': 6, 'pada': 'P', 'meaning': 'to plough, to drag', 'root_vowel': 'ṛ'},
+    'kṛṣ':   {'gana': 6, 'pada': 'U', 'meaning': 'to plough, to drag', 'root_vowel': 'ṛ'},
     'spṛś':  {'gana': 6, 'pada': 'P', 'meaning': 'to touch',            'root_vowel': 'ṛ'},
     'sṛj':   {'gana': 6, 'pada': 'P', 'meaning': 'to create, to emit', 'root_vowel': 'ṛ'},
     'iṣ':    {'gana': 6, 'pada': 'P', 'meaning': 'to wish, to desire', 'root_vowel': 'i'},
     'kṣip':  {'gana': 6, 'pada': 'U', 'meaning': 'to throw',            'root_vowel': 'i'},
     'mil':   {'gana': 6, 'pada': 'P', 'meaning': 'to meet',             'root_vowel': 'i'},
-    'prach': {'gana': 6, 'pada': 'P', 'meaning': 'to ask',              'root_vowel': 'a'},
+    'mṛ':    {'gana': 6, 'pada': 'A', 'meaning': 'to die',              'root_vowel': 'ṛ'},
 
     # ── Gaṇa 7 — rudhādi (nasal infix na/n) ─────────────────────────────
     'rudh':  {'gana': 7, 'pada': 'U', 'meaning': 'to obstruct',         'root_vowel': 'u'},
@@ -116,14 +123,14 @@ DHATU_DATA: dict[str, dict] = {
     'tan':   {'gana': 8, 'pada': 'U', 'meaning': 'to stretch, to extend','root_vowel': 'a'},
     'kṛ':    {'gana': 8, 'pada': 'U', 'meaning': 'to do, to make',       'root_vowel': 'ṛ'},
     'san':   {'gana': 8, 'pada': 'U', 'meaning': 'to obtain',            'root_vowel': 'a'},
-    'van':   {'gana': 8, 'pada': 'P', 'meaning': 'to wish, to like',     'root_vowel': 'a'},
+    'van':   {'gana': 8, 'pada': 'U', 'meaning': 'to wish, to like',     'root_vowel': 'a'},
     'man8':  {'gana': 8, 'pada': 'A', 'meaning': 'to think (tanādi)',    'root_vowel': 'a'},
 
     # ── Gaṇa 9 — kryādi (vikaraṇa: nā / nī) ────────────────────────────
     'krī':   {'gana': 9, 'pada': 'U', 'meaning': 'to buy',               'root_vowel': 'ī'},
-    'jñā':   {'gana': 9, 'pada': 'P', 'meaning': 'to know',              'root_vowel': 'ā'},
+    'jñā':   {'gana': 9, 'pada': 'U', 'meaning': 'to know',              'root_vowel': 'ā'},
     'grah':  {'gana': 9, 'pada': 'U', 'meaning': 'to seize, to take',    'root_vowel': 'a'},
-    'pū':    {'gana': 9, 'pada': 'P', 'meaning': 'to purify',            'root_vowel': 'ū'},
+    'pū':    {'gana': 9, 'pada': 'U', 'meaning': 'to purify',            'root_vowel': 'ū'},
     'bandh': {'gana': 9, 'pada': 'P', 'meaning': 'to bind',              'root_vowel': 'a'},
     'math':  {'gana': 9, 'pada': 'P', 'meaning': 'to churn',             'root_vowel': 'a'},
     'muṣ':   {'gana': 9, 'pada': 'P', 'meaning': 'to steal',             'root_vowel': 'u'},
@@ -131,11 +138,11 @@ DHATU_DATA: dict[str, dict] = {
 
     # ── Gaṇa 10 — curādi (vikaraṇa: aya, with vṛddhi) ──────────────────
     'cur':   {'gana': 10, 'pada': 'U', 'meaning': 'to steal',            'root_vowel': 'u'},
-    'cint':  {'gana': 10, 'pada': 'P', 'meaning': 'to think',            'root_vowel': 'i'},
-    'gaṇ':   {'gana': 10, 'pada': 'P', 'meaning': 'to count',            'root_vowel': 'a'},
-    'kath':  {'gana': 10, 'pada': 'P', 'meaning': 'to tell, to narrate', 'root_vowel': 'a'},
-    'pāl':   {'gana': 10, 'pada': 'P', 'meaning': 'to protect',          'root_vowel': 'ā'},
-    'pūj':   {'gana': 10, 'pada': 'P', 'meaning': 'to worship',          'root_vowel': 'ū'},
-    'rac':   {'gana': 10, 'pada': 'P', 'meaning': 'to compose, to arrange','root_vowel': 'a'},
-    'gup':   {'gana': 10, 'pada': 'P', 'meaning': 'to protect, to hide',  'root_vowel': 'u'},
+    'cint':  {'gana': 10, 'pada': 'U', 'meaning': 'to think',            'root_vowel': 'i'},
+    'gaṇ':   {'gana': 10, 'pada': 'U', 'meaning': 'to count',            'root_vowel': 'a'},
+    'kath':  {'gana': 10, 'pada': 'U', 'meaning': 'to tell, to narrate', 'root_vowel': 'a'},
+    'pāl':   {'gana': 10, 'pada': 'U', 'meaning': 'to protect',          'root_vowel': 'ā'},
+    'pūj':   {'gana': 10, 'pada': 'U', 'meaning': 'to worship',          'root_vowel': 'ū'},
+    'rac':   {'gana': 10, 'pada': 'U', 'meaning': 'to compose, to arrange','root_vowel': 'a'},
+    'gup':   {'gana': 10, 'pada': 'U', 'meaning': 'to protect, to hide',  'root_vowel': 'u'},
 }

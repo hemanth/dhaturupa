@@ -6,7 +6,7 @@ import json
 import pytest
 
 from dhaturupa import conjugate, get_all_lakaras, get_dhatu_info, list_dhatus, search_dhatus
-from dhaturupa.conjugation import apply_guna, apply_vrddhi, form_stem
+from dhaturupa.conjugation import apply_guna, apply_vrddhi, _get_strong_weak_stems
 from dhaturupa.transliteration import iast_to_devanagari, devanagari_to_iast
 from dhaturupa.formatter import format_table, format_all_lakaras
 from dhaturupa.data.dhatu_data import DHATU_DATA, GANA_NAMES
@@ -100,8 +100,8 @@ class TestStemFormation:
     ])
     def test_stem(self, dhatu, expected_stem):
         data = DHATU_DATA[dhatu]
-        stem = form_stem(dhatu, data['gana'], data['root_vowel'])
-        assert stem == expected_stem, f"Stem of '{dhatu}' = '{stem}', expected '{expected_stem}'"
+        strong, weak = _get_strong_weak_stems(dhatu, data['gana'], data.get('root_vowel', ''))
+        assert strong == expected_stem, f"Strong stem of '{dhatu}' = '{strong}', expected '{expected_stem}'"
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -311,7 +311,7 @@ class TestJsonApi:
         assert parsed['dhatu'] == 'bhū'
 
     def test_conjugate_json_not_found(self):
-        assert conjugate_json('xyz') is None
+        assert conjugate_json('xyz') == 'null'
 
     def test_get_all_lakaras_json(self):
         result = get_all_lakaras_json('bhū')
@@ -321,7 +321,7 @@ class TestJsonApi:
         assert 'loṭ' in parsed
 
     def test_get_all_lakaras_json_not_found(self):
-        assert get_all_lakaras_json('xyz') is None
+        assert get_all_lakaras_json('xyz') == 'null'
 
     def test_get_dhatu_info_json(self):
         result = get_dhatu_info_json('gam')
@@ -331,7 +331,7 @@ class TestJsonApi:
         assert parsed['meaning'] == 'to go'
 
     def test_get_dhatu_info_json_not_found(self):
-        assert get_dhatu_info_json('xyz') is None
+        assert get_dhatu_info_json('xyz') == 'null'
 
     def test_list_dhatus_json(self):
         result = list_dhatus_json()
@@ -403,5 +403,119 @@ class TestReverseLookup:
         parsed = json.loads(result)
         assert isinstance(parsed, list)
         assert parsed[0]['dhatu'] == 'bhū'
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Input validation
+# ═══════════════════════════════════════════════════════════════════════════
+
+class TestInputValidation:
+    """Test that bad inputs don't crash."""
+
+    def test_conjugate_none(self):
+        assert conjugate(None) is None
+
+    def test_conjugate_empty(self):
+        assert conjugate('') is None
+
+    def test_conjugate_number(self):
+        assert conjugate(123) is None
+
+    def test_search_empty(self):
+        assert search_dhatus('') == []
+
+    def test_search_none(self):
+        assert search_dhatus(None) == []
+
+    def test_list_invalid_gana(self):
+        with pytest.raises(ValueError):
+            list_dhatus(gana=99)
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Strong/weak stem alternation
+# ═══════════════════════════════════════════════════════════════════════════
+
+class TestStrongWeakStems:
+    """Test that strong/weak stems are used in correct positions."""
+
+    def test_kr_strong_weak(self):
+        """√kṛ: karoti (strong) vs kurvanti (weak)."""
+        r = conjugate('kṛ')
+        assert r['forms']['prathama']['ekavacana'] == 'karoti'
+        assert 'kurv' in r['forms']['prathama']['bahuvacana']
+
+    def test_sru_strong_weak(self):
+        """√śru: śṛṇoti (strong) vs śṛṇvanti (weak)."""
+        r = conjugate('śru')
+        assert r['forms']['prathama']['ekavacana'] == 'śṛṇoti'
+        assert 'śṛṇv' in r['forms']['prathama']['bahuvacana']
+
+    def test_bhu_no_alternation(self):
+        """√bhū (gaṇa 1): same stem throughout."""
+        r = conjugate('bhū')
+        assert r['forms']['prathama']['ekavacana'] == 'bhavati'
+        assert r['forms']['prathama']['bahuvacana'] == 'bhavanti'
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# New dhātus
+# ═══════════════════════════════════════════════════════════════════════════
+
+class TestNewDhatus:
+    """Test newly added dhātus."""
+
+    def test_pa_drink(self):
+        r = conjugate('pā')
+        assert r is not None
+        assert r['forms']['prathama']['ekavacana'] == 'pibati'
+
+    def test_ya_go(self):
+        r = conjugate('yā')
+        assert r is not None
+        assert r['forms']['prathama']['ekavacana'] == 'yāti'
+
+    def test_bhi_fear(self):
+        r = conjugate('bhī')
+        assert r is not None
+        assert 'bibhe' in r['forms']['prathama']['ekavacana']
+
+    def test_yudh_fight(self):
+        r = conjugate('yudh')
+        assert r is not None
+        assert 'yudhya' in r['forms']['prathama']['ekavacana']
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Cache mutation safety
+# ═══════════════════════════════════════════════════════════════════════════
+
+class TestCacheSafety:
+    """Test that mutating get_root results doesn't corrupt the cache."""
+
+    def test_mutation_isolation(self):
+        from dhaturupa import get_root
+        r1 = get_root('bhavati')
+        if r1:
+            r1[0]['dhatu'] = 'MUTATED'
+        r2 = get_root('bhavati')
+        assert r2[0]['dhatu'] == 'bhū'
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# JSON API null returns
+# ═══════════════════════════════════════════════════════════════════════════
+
+class TestJsonApiNull:
+    """Test JSON API returns 'null' for missing items."""
+
+    def test_conjugate_json_null(self):
+        from dhaturupa import conjugate_json
+        assert conjugate_json('nonexistent') == 'null'
+
+    def test_get_dhatu_info_json_null(self):
+        from dhaturupa.json_api import get_dhatu_info_json
+        assert get_dhatu_info_json('nonexistent') == 'null'
+
 
 

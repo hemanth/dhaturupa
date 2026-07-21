@@ -212,6 +212,40 @@ def apply_vrddhi(vowel: str) -> str:
 # Special / irregular stems (pre-computed for common dhātus)
 # ═══════════════════════════════════════════════════════════════════════════
 
+
+SPECIAL_WEAK_STEMS: dict[str, str] = {
+    # Gaṇa 2
+    'ad':   'ad',
+    'as':   'as',
+    'han':  'han',
+    'brū':  'brūv',
+    'vac':  'uc',
+    # Gaṇa 3
+    'hu':   'juhu',
+    'dā':   'dad',
+    'dhā':  'dadh',
+    'hā':   'jah',
+    'bhī':  'bibhī',
+    # Gaṇa 5
+    'śru':  'śṛṇu',
+    'āp':   'āpnu',
+    # Gaṇa 7
+    'rudh': 'rundh',
+    'bhid': 'bhind',
+    'yuj':  'yuñj',
+    'chid': 'chind',
+    'bhuj': 'bhuñj',
+    # Gaṇa 8
+    'kṛ':   'kuru',
+    'tan':  'tanu',
+    # Gaṇa 9
+    'krī':  'krīṇī',
+    'jñā':  'jānī',
+    'grah': 'gṛhṇī',
+    'pū':   'punī',
+    'bandh':'badhnī',
+}
+
 SPECIAL_STEMS: dict[str, str] = {
     # Gaṇa 1
     'bhū':   'bhava',
@@ -222,6 +256,9 @@ SPECIAL_STEMS: dict[str, str] = {
     'nī':    'naya',
     'śuc':   'śoca',
     'smṛ':   'smara',
+    'pā':    'piba',
+    'pat':   'pata',
+    'vṛt':   'varta',
     # Gaṇa 2
     'ad':    'ad',
     'as':    'as',
@@ -231,15 +268,19 @@ SPECIAL_STEMS: dict[str, str] = {
     'śī':    'śe',
     'dviṣ':  'dviṣ',
     'vid':   'vid',
+    'yā':    'yā',
+    'vac':   'vac',
     # Gaṇa 3
     'hu':    'juho',
     'dā':    'dadā',
     'dhā':   'dadhā',
     'mā':    'mimī',
     'hā':    'jahā',
+    'bhī':   'bibhe',
     # Gaṇa 4
     'div':   'dīvya',
     'man':   'manya',
+    'yudh':  'yudhya',
     # Gaṇa 5
     'śru':   'śṛṇo',
     'āp':    'āpno',
@@ -292,70 +333,76 @@ def _replace_vowel(root: str, old_vowel: str, new_vowel: str) -> str:
 # Stem formation
 # ═══════════════════════════════════════════════════════════════════════════
 
-def form_stem(dhatu: str, gana: int, root_vowel: str) -> str:
-    """Form the present tense stem from a dhātu root.
-
-    The logic varies by gaṇa (conjugation class):
-
-    - **Gaṇa 1**: guṇa + vikaraṇa ``a``
-    - **Gaṇa 2**: no vikaraṇa (root-class)
-    - **Gaṇa 3**: reduplication
-    - **Gaṇa 4**: vikaraṇa ``ya``
-    - **Gaṇa 5**: vikaraṇa ``nu``/``no``
-    - **Gaṇa 6**: vikaraṇa ``a`` (without guṇa)
-    - **Gaṇa 7**: nasal infix
-    - **Gaṇa 8**: vikaraṇa ``u``/``o``
-    - **Gaṇa 9**: vikaraṇa ``nā``/``nī``
-    - **Gaṇa 10**: vṛddhi + vikaraṇa ``aya``
-    """
-    # Return pre-computed irregular stem if available
+def _get_strong_weak_stems(dhatu: str, gana: int, root_vowel: str) -> tuple[str, str]:
+    """Return (strong_stem, weak_stem)."""
     if dhatu in SPECIAL_STEMS:
-        return SPECIAL_STEMS[dhatu]
+        strong = SPECIAL_STEMS[dhatu]
+        weak = SPECIAL_WEAK_STEMS.get(dhatu, strong)
+        return strong, weak
 
     vikarana = VIKARANA[gana]
 
     if gana == 1:
-        # Apply guṇa to the root vowel, then add 'a'
         guna_vowel = apply_guna(root_vowel)
         base = _replace_vowel(dhatu, root_vowel, guna_vowel)
-        return base + vikarana
+        stem = base + vikarana
+        return stem, stem
 
     elif gana == 2:
-        # No vikaraṇa — the root itself is the stem
-        return dhatu
+        guna_vowel = apply_guna(root_vowel)
+        strong = _replace_vowel(dhatu, root_vowel, guna_vowel)
+        return strong, dhatu
 
     elif gana == 3:
-        # Reduplication — basic algorithmic reduplication
-        # Take first consonant + short version of root vowel
-        return dhatu  # fallback for non-special roots
+        if not dhatu:
+            return dhatu, dhatu
+        first_cons = dhatu[0] if dhatu[0] not in 'aāiīuūṛṝḷeo' else ''
+        short_vowel = root_vowel
+        if short_vowel in ('ā', 'e', 'ai'): short_vowel = 'a'
+        elif short_vowel in ('ī',): short_vowel = 'i'
+        elif short_vowel in ('ū', 'o', 'au'): short_vowel = 'u'
+        elif short_vowel in ('ṝ',): short_vowel = 'ṛ'
+        
+        redup = first_cons + short_vowel
+        weak = redup + dhatu
+        guna_vowel = apply_guna(root_vowel)
+        strong_base = _replace_vowel(dhatu, root_vowel, guna_vowel)
+        strong = redup + strong_base
+        return strong, weak
 
     elif gana == 4:
-        return dhatu + vikarana
+        stem = dhatu + vikarana
+        return stem, stem
 
     elif gana == 5:
-        return dhatu + 'no'  # strong form (nu → no before consonant endings)
+        return dhatu + 'no', dhatu + 'nu'
 
     elif gana == 6:
-        # No guṇa, just add 'a'
-        return dhatu + vikarana
+        stem = dhatu + vikarana
+        return stem, stem
 
     elif gana == 7:
-        # Nasal infix before the final consonant
-        return dhatu  # fallback for non-special roots
+        if len(dhatu) > 1:
+            strong = dhatu[:-1] + 'na' + dhatu[-1]
+            weak = dhatu[:-1] + 'n' + dhatu[-1]
+        else:
+            strong = dhatu + 'na'
+            weak = dhatu + 'n'
+        return strong, weak
 
     elif gana == 8:
-        return dhatu + 'o'  # strong form
+        return dhatu + 'o', dhatu + 'u'
 
     elif gana == 9:
-        return dhatu + 'nā'  # strong form
+        return dhatu + 'nā', dhatu + 'nī'
 
     elif gana == 10:
-        # Apply vṛddhi, add 'aya'
-        vrddhi_vowel = apply_vrddhi(root_vowel)
-        base = _replace_vowel(dhatu, root_vowel, vrddhi_vowel)
-        return base + vikarana
+        guna_vowel = apply_guna(root_vowel)
+        base = _replace_vowel(dhatu, root_vowel, guna_vowel)
+        stem = base + vikarana
+        return stem, stem
 
-    return dhatu  # fallback
+    return dhatu, dhatu
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -403,6 +450,8 @@ def _join_stem_ending(stem: str, ending: str) -> str:
         if ending_start == 'o':
             # a + o → o
             return stem[:-1] + ending
+        if ending_start in 'aāiīuūṛṝḷeo':
+            return stem[:-1] + 'av' + ending
 
     # ── stem ends in 'ā' ──
     if stem_end == 'ā':
@@ -415,13 +464,35 @@ def _join_stem_ending(stem: str, ending: str) -> str:
             return stem[:-1] + 'e' + ending[1:]
         if ending_start in ('u', 'ū'):
             return stem[:-1] + 'o' + ending[1:]
+
+    # ── stem ends in 'o' (gaṇa 5 strong 'no', gaṇa 8 strong 'o', special stems) ──
+    if stem_end == 'o':
+        if ending_start in 'aāiīuūeṛṝḷo':
+            # o + vowel → av + vowel  (e.g. karo + anti → karavanti... 
+            # but typically the weak stem is used for these positions)
+            return stem[:-1] + 'av' + ending
+        # o + consonant → keep o (default concatenation)
+
+    # ── stem ends in 'u' or 'ū' (gaṇa 5 weak 'nu', gaṇa 8 weak 'u') ──
+    if stem_end in ('u', 'ū'):
+        if ending_start in 'aāiīuūeṛṝḷo':
+            # u/ū + vowel → v + vowel  (e.g. kuru + anti → kurvanti)
+            return stem[:-1] + 'v' + ending
+        # u/ū + consonant → keep (default concatenation)
+
+    # ── stem ends in 'ī' (gaṇa 9 weak 'nī') ──
+    if stem_end == 'ī':
+        if ending_start in 'aāiīuūeṛṝḷo':
+            # ī + vowel → iy + vowel  (e.g. krīṇī + anti → krīṇīyanti... 
+            # simplified: ī before vowel)
+            return stem[:-1] + 'iy' + ending
+        # ī + consonant → keep (default)
+
     # ── stem ends in 'a' + consonant-initial ending ──
     # Aṣṭādhyāyī 7.3.101: ato dīrgho yañi — stem-final 'a' lengthens
     # to 'ā' before the consonant-initial uttama pratyayas (mi, vaḥ, maḥ)
-    if stem_end == 'a' and ending_start not in 'aāeioṛṝḷ' + 'iīuū':
-        # Check if this is an uttama-like ending (starts with m or v
-        # and the full ending matches uttama patterns)
-        if ending in ('mi', 'vaḥ', 'maḥ', 'āni', 'āva', 'āma'):
+    if stem_end == 'a' and ending_start not in 'aāeioṛṝḷiīuū':
+        if ending in ('mi', 'vaḥ', 'maḥ', 'vahe', 'mahe'):
             return stem[:-1] + 'ā' + ending
 
     # Default: simple concatenation
@@ -432,7 +503,7 @@ def _add_augment(stem: str) -> str:
     """Add the ``a-`` augment prefix for laṅ, luṅ, and lṛṅ lakāras."""
     # Standard: prefix 'a' to the stem
     # If stem starts with a vowel, vṛddhi applies
-    if stem and stem[0] in 'aāiīuūṛṝḷ':
+    if stem and stem[0] in 'aāiīuūṛṝḷeo':
         first = stem[0]
         vrddhi = apply_vrddhi(first)
         return vrddhi + stem[1:]
@@ -479,6 +550,9 @@ def conjugate(
         >>> result['forms']['prathama']['ekavacana']
         'bhavati'
     """
+    if not isinstance(dhatu_root, str) or not dhatu_root:
+        return None
+
     dhatu_data = DHATU_DATA.get(dhatu_root)
     if dhatu_data is None:
         return None
@@ -491,7 +565,7 @@ def conjugate(
     root_vowel = dhatu_data['root_vowel']
 
     # Build present stem
-    stem = form_stem(dhatu_root, gana, root_vowel)
+    strong_stem, weak_stem = _get_strong_weak_stems(dhatu_root, gana, root_vowel)
 
     # Select endings
     endings_set = TIN_PRATYAYA[lakara]
@@ -507,13 +581,17 @@ def conjugate(
         # Future stem: apply guṇa to root vowel
         guna_v = apply_guna(root_vowel)
         future_stem = _replace_vowel(dhatu_root, root_vowel, guna_v)
-        working_stem = future_stem
+        working_strong = future_stem
+        working_weak = future_stem
     elif lakara in ('liṭ', 'luṭ', 'luṅ', 'āśīrliṅ'):
         # Use root (or guṇa form) as base
         guna_v = apply_guna(root_vowel)
-        working_stem = _replace_vowel(dhatu_root, root_vowel, guna_v)
+        base_stem = _replace_vowel(dhatu_root, root_vowel, guna_v)
+        working_strong = base_stem
+        working_weak = base_stem
     else:
-        working_stem = stem
+        working_strong = strong_stem
+        working_weak = weak_stem
 
     # Generate the 3×3 form grid
     purusha_keys = ['prathama', 'madhyama', 'uttama']
@@ -524,6 +602,26 @@ def conjugate(
         forms[p_key] = {}
         for v_idx, v_key in enumerate(vacana_keys):
             ending = endings[p_idx][v_idx]
+            
+            is_strong = (p_key == 'prathama' and v_key in ('ekavacana', 'dvivacana')) or (p_key == 'uttama' and v_key == 'ekavacana')
+            working_stem = working_strong if is_strong else working_weak
+            
+            if lakara == 'vidhiliṅ' and not working_stem.endswith('a'):
+                if resolved_pada == 'parasmaipada':
+                    alt_vidhilin_p = {
+                        'et': 'yāt', 'etām': 'yātām', 'eyuḥ': 'yuḥ',
+                        'eḥ': 'yāḥ', 'etam': 'yātam', 'eta': 'yāta',
+                        'eyam': 'yām', 'eva': 'yāva', 'ema': 'yāma'
+                    }
+                    ending = alt_vidhilin_p.get(ending, ending)
+                else:
+                    alt_vidhilin_a = {
+                        'eta': 'īta', 'eyātām': 'īyātām', 'eran': 'īran',
+                        'ethāḥ': 'īthāḥ', 'eyāthām': 'īyāthām', 'edhvam': 'īdhvam',
+                        'eya': 'īya', 'evahi': 'īvahi', 'emahi': 'īmahi'
+                    }
+                    ending = alt_vidhilin_a.get(ending, ending)
+                    
             form = _join_stem_ending(working_stem, ending)
             if use_augment:
                 form = _add_augment(form)
@@ -537,7 +635,7 @@ def conjugate(
         'lakara': lakara,
         'lakara_name': LAKARA_NAMES.get(lakara, lakara),
         'pada': resolved_pada,
-        'stem': stem,
+        'stem': strong_stem,
         'forms': forms,
     }
 
@@ -556,6 +654,9 @@ def get_all_lakaras(
         A dict mapping lakāra names to their conjugation tables, or
         ``None`` if the dhātu is not found.
     """
+    if not isinstance(dhatu_root, str) or not dhatu_root:
+        return None
+
     if dhatu_root not in DHATU_DATA:
         return None
 

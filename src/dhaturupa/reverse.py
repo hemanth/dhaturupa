@@ -84,7 +84,7 @@ def get_root(form: str) -> list[dict]:
         [{'dhatu': 'bhū', 'meaning': 'to be, to become',
           'lakara': 'laṭ', 'purusha': 'prathama', 'vacana': 'ekavacana', ...}]
     """
-    return _build_index().get(form, [])
+    return [dict(entry) for entry in _build_index().get(form, [])]
 
 
 def get_root_summary(form: str) -> list[str]:

@@ -15,6 +15,7 @@ from typing import Any
 
 from dhaturupa.conjugation import conjugate, get_all_lakaras
 from dhaturupa.core import get_dhatu_info, list_dhatus, search_dhatus
+from dhaturupa.reverse import get_root, get_root_summary
 
 
 def _to_json(obj: Any, pretty: bool = False) -> str:
@@ -24,33 +25,33 @@ def _to_json(obj: Any, pretty: bool = False) -> str:
 
 
 def conjugate_json(
-    dhatu_root: str,
+    dhatu: str,
     lakara: str = 'laṭ',
     pada: str | None = None,
     *,
     pretty: bool = False,
-) -> str | None:
+) -> str:
     """Like ``conjugate()`` but returns a JSON string.
 
     >>> conjugate_json('bhū', pretty=True)
     '{\\n  "dhatu": "bhū", ...}'
     """
-    result = conjugate(dhatu_root, lakara=lakara, pada=pada)
+    result = conjugate(dhatu, lakara=lakara, pada=pada)
     if result is None:
-        return None
+        return 'null'
     return _to_json(result, pretty=pretty)
 
 
 def get_all_lakaras_json(
-    dhatu_root: str,
+    dhatu: str,
     pada: str | None = None,
     *,
     pretty: bool = False,
-) -> str | None:
+) -> str:
     """Like ``get_all_lakaras()`` but returns a JSON string."""
-    result = get_all_lakaras(dhatu_root, pada=pada)
+    result = get_all_lakaras(dhatu, pada=pada)
     if result is None:
-        return None
+        return 'null'
     return _to_json(result, pretty=pretty)
 
 
@@ -58,11 +59,11 @@ def get_dhatu_info_json(
     dhatu: str,
     *,
     pretty: bool = False,
-) -> str | None:
+) -> str:
     """Like ``get_dhatu_info()`` but returns a JSON string."""
     result = get_dhatu_info(dhatu)
     if result is None:
-        return None
+        return 'null'
     return _to_json(result, pretty=pretty)
 
 
@@ -90,6 +91,14 @@ def get_root_json(
     pretty: bool = False,
 ) -> str:
     """Like ``get_root()`` but returns a JSON string."""
-    from dhaturupa.reverse import get_root
     return _to_json(get_root(form), pretty=pretty)
+
+
+def get_root_summary_json(
+    form: str,
+    *,
+    pretty: bool = False,
+) -> str:
+    """Like ``get_root_summary()`` but returns a JSON string."""
+    return _to_json(get_root_summary(form), pretty=pretty)
 

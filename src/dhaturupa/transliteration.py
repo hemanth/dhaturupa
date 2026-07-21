@@ -11,7 +11,7 @@ IAST_TO_DEVANAGARI: dict[str, str] = {
     # Vowels
     'a': 'अ', 'ā': 'आ', 'i': 'इ', 'ī': 'ई',
     'u': 'उ', 'ū': 'ऊ', 'ṛ': 'ऋ', 'ṝ': 'ॠ',
-    'ḷ': 'ऌ', 'e': 'ए', 'ai': 'ऐ',
+    'ḷ': 'ऌ', 'ḹ': 'ॡ', 'e': 'ए', 'ai': 'ऐ',
     'o': 'ओ', 'au': 'औ',
     # Consonants — Velars
     'k': 'क', 'kh': 'ख', 'g': 'ग', 'gh': 'घ', 'ṅ': 'ङ',
@@ -38,11 +38,11 @@ DEVANAGARI_MATRA: dict[str, str] = {
     'a': '',      # inherent — no sign needed
     'ā': 'ा', 'i': 'ि', 'ī': 'ी',
     'u': 'ु', 'ū': 'ू', 'ṛ': 'ृ', 'ṝ': 'ॄ',
-    'ḷ': 'ॢ', 'e': 'े', 'ai': 'ै',
+    'ḷ': 'ॢ', 'ḹ': 'ॣ', 'e': 'े', 'ai': 'ै',
     'o': 'ो', 'au': 'ौ',
 }
 
-VOWELS = set('aāiīuūṛṝḷeēoō')
+VOWELS = set('aāiīuūṛṝḷḹeēoō')
 
 # Two-char IAST sequences that map to *consonants* (aspirates)
 _ASPIRATES = {'kh', 'gh', 'ch', 'jh', 'ṭh', 'ḍh', 'th', 'dh', 'ph', 'bh'}
@@ -54,6 +54,10 @@ def iast_to_devanagari(text: str) -> str:
     >>> iast_to_devanagari('bhavati')
     'भवति'
     """
+    if not isinstance(text, str):
+        raise TypeError("Input must be a string")
+    text = text.lower()
+    
     result: list[str] = []
     i = 0
     prev_was_consonant = False
@@ -121,10 +125,13 @@ def devanagari_to_iast(text: str) -> str:
     >>> devanagari_to_iast('भवति')
     'bhavati'
     """
+    if not isinstance(text, str):
+        raise TypeError("Input must be a string")
+        
     deva_to_iast = {v: k for k, v in IAST_TO_DEVANAGARI.items()}
     matra_to_iast = {v: k for k, v in DEVANAGARI_MATRA.items() if v}
 
-    independent_vowels = set('अआइईउऊऋॠऌएऐओऔ')
+    independent_vowels = set('अआइईउऊऋॠऌॡएऐओऔ')
     anusvara_visarga = set('ंः')
 
     result: list[str] = []
