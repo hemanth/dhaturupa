@@ -93,7 +93,9 @@ dhaturupa list --gana 1
 
 ## What's inside
 
-85+ roots across all 10 gaṇas. 10 lakāras. Both parasmaipada and ātmanepada. Guṇa/vṛddhi gradation, vikaraṇa suffixes, sandhi, and pre-computed irregular stems. Zero dependencies.
+1600+ roots from the Pāṇinian Dhātupāṭha across all 10 gaṇas. 10 lakāras. Both parasmaipada and ātmanepada. Strong/weak stem alternation, guṇa/vṛddhi gradation, vikaraṇa suffixes, sandhi, and pre-computed irregular stems. Zero dependencies.
+
+Root data sourced from [ambuda-org/vidyut](https://github.com/ambuda-org/vidyut) Dhātupāṭha, merged with hand-curated English meanings for common roots.
 
 ## License
 
