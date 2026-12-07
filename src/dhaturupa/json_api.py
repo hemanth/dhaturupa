@@ -15,7 +15,7 @@ from typing import Any
 
 from dhaturupa.conjugation import conjugate, get_all_lakaras
 from dhaturupa.core import get_dhatu_info, list_dhatus, search_dhatus
-from dhaturupa.reverse import get_root, get_root_summary
+from dhaturupa.reverse import get_root, get_root_summary, trace
 
 
 def _to_json(obj: Any, pretty: bool = False) -> str:
@@ -101,4 +101,15 @@ def get_root_summary_json(
 ) -> str:
     """Like ``get_root_summary()`` but returns a JSON string."""
     return _to_json(get_root_summary(form), pretty=pretty)
+
+
+def trace_json(
+    form: str,
+    context: str | None = None,
+    *,
+    top_k: int = 5,
+    pretty: bool = False,
+) -> str:
+    """Like ``trace()`` but returns a JSON string."""
+    return _to_json(trace(form, context=context, top_k=top_k), pretty=pretty)
 

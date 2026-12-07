@@ -519,3 +519,63 @@ class TestJsonApiNull:
 
 
 
+
+
+class TestReverseTrace:
+    """Tests for semantic reverse dhātu tracing (dhaturupa.trace)."""
+
+    def test_trace_exact_iast_and_devanagari(self):
+        from dhaturupa import trace
+        res_iast = trace("bhavati")
+        res_deva = trace("भवति")
+        assert len(res_iast) >= 1
+        assert res_iast[0]["dhatu"] == "bhū"
+        assert res_iast[0]["lakara"] == "laṭ"
+        assert res_iast[0]["purusha"] == "prathama"
+        assert res_iast[0]["vacana"] == "ekavacana"
+        assert res_deva[0]["dhatu"] == "bhū"
+        assert res_deva[0]["match_type"] == "exact"
+
+    def test_trace_upasarga_peeling_and_idiomatic_shift(self):
+        from dhaturupa import trace
+        res = trace("अनुभवति", context="he experiences joy")
+        assert len(res) >= 1
+        assert res[0]["dhatu"] == "bhū"
+        assert res[0]["upasarga"] == "anu"
+        assert res[0]["upasarga_deva"] == "अनु"
+        assert res[0]["idiomatic_shift"] is True
+        assert "experience" in res[0]["effective_meaning"]
+        assert res[0]["semantic_score"] > 0
+
+    def test_trace_upasarga_agam_come(self):
+        from dhaturupa import trace
+        res = trace("आगच्छति", context="he arrives home")
+        assert len(res) >= 1
+        assert res[0]["dhatu"] == "gam"
+        assert res[0]["upasarga"] == "ā"
+        assert "come" in res[0]["effective_meaning"] or "arrive" in res[0]["effective_meaning"]
+
+    def test_trace_semantic_context_disambiguates_tense(self):
+        from dhaturupa import trace
+        # Test context cues on tense/mood when form has multiple matches or cues
+        res_past = trace("अभवत्", context="yesterday he became king")
+        assert res_past[0]["dhatu"] == "bhū"
+        assert res_past[0]["lakara"] == "laṅ"
+        assert res_past[0]["semantic_score"] > 0
+
+    def test_trace_morphological_fallback_for_unindexed_form(self):
+        from dhaturupa import trace
+        # Synthetic/variant form not in exact index should still trace via Pāṇinian fallback
+        res = trace("gacchati")
+        assert res[0]["dhatu"] == "gam"
+        res_fb = trace("paṭhanti")
+        assert len(res_fb) >= 1
+        assert res_fb[0]["dhatu"] == "paṭh"
+
+    def test_trace_json_output(self):
+        import json
+        from dhaturupa import trace_json
+        payload = json.loads(trace_json("अनुभवति", context="experiences"))
+        assert isinstance(payload, list)
+        assert payload[0]["dhatu"] == "bhū"
+        assert payload[0]["upasarga"] == "anu"

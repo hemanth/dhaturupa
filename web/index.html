@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dhātu-rūpāṇi · Sanskrit Verb Studio with Ninada</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111111'/><text x='16' y='23' text-anchor='middle' font-size='18' fill='%23FBFBFA' font-family='serif'>ध</text></svg>" />
+  <meta name="description" content="Minimalist animated Sanskrit Dhātu-rūpāṇi study studio with on-device Ninada neural Sanskrit speech synthesis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="brand-kicker">Sanskrit Verb Conjugation &amp; Reverse Dhātu Tracer · Ninada &amp; Vāgdhenu TTS</p>
+        <h1 class="brand-title">Dhātu-rūpāṇi<span class="deva-accent">धातुरूपाणि</span></h1>
+      </div>
+      <div class="topbar-right">
+        <div class="mode-toggle" role="tablist" aria-label="Studio mode">
+          <button id="modeConjugateBtn" class="mode-btn active" role="tab" aria-selected="true" type="button">Conjugate</button>
+          <button id="modeTraceBtn" class="mode-btn" role="tab" aria-selected="false" type="button">Trace Verb</button>
+        </div>
+        <div id="voiceStatus" class="voice-status" data-phase="idle" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="voiceStatusText">Ninada ready on click</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="traceWorkspace" class="trace-workspace" hidden aria-label="Reverse dhātu tracer">
+      <article class="card trace-card">
+        <div class="trace-head">
+          <div>
+            <p class="trace-kicker">Reverse Tiṅanta Analysis</p>
+            <h2 class="trace-title">Trace any verbal form back to its Dhātu</h2>
+          </div>
+        </div>
+        <div class="trace-inputs">
+          <div class="trace-field">
+            <label for="traceFormInput">Inflected Verb (Devanagari or IAST)</label>
+            <input id="traceFormInput" class="trace-input" type="text" placeholder="e.g. अनुभवति, आगच्छति, abhavat, bhava" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="trace-field">
+            <label for="traceContextInput">Semantic Context (optional)</label>
+            <input id="traceContextInput" class="trace-input trace-input-ctx" type="text" placeholder="e.g. he experiences joy / yesterday in the forest" autocomplete="off" />
+          </div>
+        </div>
+        <div class="trace-examples" role="group" aria-label="Example verbal forms">
+          <span class="trace-ex-label">Try</span>
+          <button type="button" class="trace-chip" data-form="अनुभवति" data-ctx="he experiences joy">अनुभवति · experiences</button>
+          <button type="button" class="trace-chip" data-form="आगच्छति" data-ctx="he arrives home">आगच्छति · arrives</button>
+          <button type="button" class="trace-chip" data-form="अभवत्" data-ctx="yesterday he became king">अभवत् · yesterday</button>
+          <button type="button" class="trace-chip" data-form="भव" data-ctx="please be peaceful!">भव · imperative</button>
+          <button type="button" class="trace-chip" data-form="रचयेत्" data-ctx="he should compose a poem">रचयेत् · should compose</button>
+        </div>
+      </article>
+
+      <div id="traceResults" class="trace-results" aria-live="polite"></div>
+    </section>
+
+    <section id="conjugateWorkspace" class="workspace" aria-label="Dhātu study workspace">
+      <aside class="sidebar" aria-label="Sanskrit verb root picker">
+        <div class="search-wrap">
+          <input id="rootSearch" class="search-input" type="search" placeholder="Search root, IAST, or meaning..." autocomplete="off" aria-label="Search Sanskrit roots" />
+        </div>
+        <div id="ganaFilter" class="gana-filter" role="group" aria-label="Filter by gaṇa"></div>
+        <div id="rootList" class="root-list" role="listbox" aria-label="Sanskrit roots"></div>
+      </aside>
+
+      <div class="stage">
+        <article class="card">
+          <div class="root-header">
+            <div>
+              <div class="root-hero">
+                <span id="heroDeva" class="root-hero-deva">√भू</span>
+                <span id="heroIast" class="root-hero-iast">bhū</span>
+              </div>
+              <p id="heroMeaning" class="root-meaning-line">to be, to become</p>
+              <div id="heroTags" class="tag-row"></div>
+            </div>
+
+            <div class="controls-col">
+              <div class="btn-row">
+                <button id="chantBtn" class="btn-primary" type="button">
+                  <svg id="chantIcon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="4,2.5 13,8 4,13.5" fill="currentColor" stroke="none"></polygon>
+                  </svg>
+                  <span id="chantLabel">Chant Paradigm</span>
+                </button>
+                <button id="practiceBtn" class="btn-secondary" type="button" aria-pressed="false">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z"></path>
+                    <circle cx="8" cy="8" r="2"></circle>
+                  </svg>
+                  <span>Practice Mode</span>
+                </button>
+              </div>
+              <div class="tempo-row" role="group" aria-label="Voice engine and tempo">
+                <span>Voice</span>
+                <button class="tempo-btn engine-btn active" data-engine="ninada" type="button">Ninada</button>
+                <button class="tempo-btn engine-btn" data-engine="vagdhenu" type="button">Vāgdhenu</button>
+                <span style="margin-left:6px">Tempo</span>
+                <button class="tempo-btn rate-btn" data-rate="0.85" type="button">0.85x</button>
+                <button class="tempo-btn rate-btn active" data-rate="1" type="button">1.0x</button>
+                <button class="tempo-btn rate-btn" data-rate="1.15" type="button">1.15x</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="lakaraBar" class="lakara-bar" role="tablist" aria-label="Lakāra tense selector"></div>
+        </article>
+
+        <article class="card derivation-card" aria-label="Animated morpheme derivation">
+          <div id="derivationFlow" class="derivation-flow"></div>
+          <div id="waveMeter" class="wave-meter" aria-hidden="true"></div>
+        </article>
+
+        <article class="card matrix-card">
+          <div id="chantRibbon" class="chant-ribbon" aria-hidden="true"></div>
+          <div class="matrix-wrap">
+            <div class="matrix-head">
+              <div class="col-label">Puruṣa<span>पुरुषः</span></div>
+              <div class="col-label">Ekavacana<span>एकवचनम्</span></div>
+              <div class="col-label">Dvivacana<span>द्विवचनम्</span></div>
+              <div class="col-label">Bahuvacana<span>बहुवचनम्</span></div>
+            </div>
+            <div id="matrixBody"></div>
+          </div>
+
+          <div class="kbd-footer">
+            <span class="kbd-item"><kbd>Space</kbd> Chant / Stop</span>
+            <span class="kbd-item"><kbd>1</kbd>–<kbd>9</kbd> Speak form</span>
+            <span class="kbd-item"><kbd>←</kbd><kbd>→</kbd> Switch lakāra</span>
+            <span class="kbd-item"><kbd>P</kbd> Practice recall</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

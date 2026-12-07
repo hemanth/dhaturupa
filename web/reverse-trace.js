@@ -1,0 +1,415 @@
+/**
+ * Reverse Dhātu Tracer (Tiṅanta → Dhātu) for Dhātu-rūpāṇi Web Studio.
+ * Mirrors Python `dhaturupa.trace(form, context)` with Devanagari/IAST support,
+ * upasarga peeling, exact O(1) index, Pāṇinian morphological fallback, and
+ * semantic context disambiguation.
+ */
+
+const UPASARGAS = [
+  ['prati', 'प्रति', 'back, toward, against, in return'],
+  ['abhi', 'अभि', 'toward, facing, intensely'],
+  ['adhi', 'अधि', 'over, above, upon, governing'],
+  ['pari', 'परि', 'around, completely, fully'],
+  ['parā', 'परा', 'away, back, defeat'],
+  ['anu', 'अनु', 'after, along, following, experiencing'],
+  ['apa', 'अप', 'away, off, down'],
+  ['ava', 'अव', 'down, off, away'],
+  ['ati', 'अति', 'beyond, exceedingly, past'],
+  ['api', 'अपि', 'upon, near, also'],
+  ['upa', 'उप', 'near, toward, approaching, under'],
+  ['sam', 'सम्', 'together, completely, well'],
+  ['nis', 'निस्', 'out, away, without'],
+  ['nir', 'निर्', 'out, away, without'],
+  ['dus', 'दुस्', 'badly, difficult'],
+  ['dur', 'दुर्', 'badly, difficult'],
+  ['pra', 'प्र', 'forth, forward, onward, very'],
+  ['ud', 'उद्', 'up, upward, out'],
+  ['ut', 'उत्', 'up, upward, out'],
+  ['vi', 'वि', 'apart, distinctly, away, without'],
+  ['ni', 'नि', 'down, into, within'],
+  ['su', 'सु', 'well, good, easily'],
+  ['ā', 'आ', 'toward, hither, back, near'],
+];
+
+const UPASARGA_SHIFTS = {
+  'anu:bhū': 'to experience, feel, perceive, undergo',
+  'sam:bhū': 'to arise, occur, be possible, happen',
+  'pra:bhū': 'to prevail, arise, be capable, rule',
+  'ā:gam': 'to come, arrive, return',
+  'upa:gam': 'to approach, go near, attain',
+  'prati:gam': 'to return, go back',
+  'ni:gam': 'to enter, arrive at, conclude',
+  'vi:jñā': 'to discern, distinguish, understand clearly',
+  'pra:jñā': 'to know well, recognize, perceive',
+  'anu:jñā': 'to permit, consent, allow',
+  'ā:dā': 'to take, receive, accept, seize',
+  'pra:dā': 'to bestow, grant, give away',
+  'upa:diś': 'to teach, instruct, advise',
+  'pra:viś': 'to enter, go into',
+  'ud:sthā': 'to rise, stand up, arise',
+  'upa:sthā': 'to stand near, attend, worship',
+  'pra:sthā': 'to set out, depart',
+  'vi:smṛ': 'to forget',
+  'ā:nī': 'to bring, fetch',
+  'apa:nī': 'to lead away, remove',
+  'sam:kṛ': 'to refine, consecrate, prepare',
+  'upa:kṛ': 'to help, benefit, assist',
+  'apa:kṛ': 'to harm, injure, wrong',
+  'prati:kṛ': 'to counteract, retaliate, requite',
+  'pra:paś': 'to behold, see clearly',
+  'ā:ruh': 'to ascend, climb, mount',
+  'ava:ruh': 'to descend, climb down',
+};
+
+const LAKARA_CUES = {
+  'laṭ': new Set(['now', 'today', 'present', 'currently', 'always', 'every', 'daily', 'is', 'are', 'am', 'does', 'adhunā', 'adya', 'sadā']),
+  'laṅ': new Set(['yesterday', 'past', 'ago', 'was', 'were', 'did', 'once', 'before', 'earlier', 'hyaḥ', 'purā', 'abhavat', 'āsīt']),
+  'lṛṭ': new Set(['tomorrow', 'will', 'shall', 'future', 'soon', 'later', 'next', 'śvaḥ', 'bhaviṣyati']),
+  'loṭ': new Set(['please', 'command', 'order', 'imperative', 'let', 'must', 'go', 'come', 'do', 'bhavatu', 'kuru', 'gaccha']),
+  'vidhiliṅ': new Set(['should', 'would', 'may', 'might', 'could', 'ought', 'wish', 'if', 'optative', 'potential', 'yadi', 'cet', 'syāt']),
+};
+
+const FALLBACK_SUFFIXES = [
+  ['anti', 'laṭ', 'prathama', 'bahuvacana'],
+  ['ante', 'laṭ', 'prathama', 'bahuvacana'],
+  ['syati', 'lṛṭ', 'prathama', 'ekavacana'],
+  ['ṣyati', 'lṛṭ', 'prathama', 'ekavacana'],
+  ['antu', 'loṭ', 'prathama', 'bahuvacana'],
+  ['eyuḥ', 'vidhiliṅ', 'prathama', 'bahuvacana'],
+  ['etām', 'vidhiliṅ', 'prathama', 'dvivacana'],
+  ['eyam', 'vidhiliṅ', 'uttama', 'ekavacana'],
+  ['atām', 'laṅ', 'prathama', 'dvivacana'],
+  ['āmi', 'laṭ', 'uttama', 'ekavacana'],
+  ['āvaḥ', 'laṭ', 'uttama', 'dvivacana'],
+  ['āmaḥ', 'laṭ', 'uttama', 'bahuvacana'],
+  ['āni', 'loṭ', 'uttama', 'ekavacana'],
+  ['ati', 'laṭ', 'prathama', 'ekavacana'],
+  ['ataḥ', 'laṭ', 'prathama', 'dvivacana'],
+  ['asi', 'laṭ', 'madhyama', 'ekavacana'],
+  ['athaḥ', 'laṭ', 'madhyama', 'dvivacana'],
+  ['atha', 'laṭ', 'madhyama', 'bahuvacana'],
+  ['ate', 'laṭ', 'prathama', 'ekavacana'],
+  ['atu', 'loṭ', 'prathama', 'ekavacana'],
+  ['et', 'vidhiliṅ', 'prathama', 'ekavacana'],
+  ['ti', 'laṭ', 'prathama', 'ekavacana'],
+  ['te', 'laṭ', 'prathama', 'ekavacana'],
+  ['si', 'laṭ', 'madhyama', 'ekavacana'],
+  ['mi', 'laṭ', 'uttama', 'ekavacana'],
+  ['tu', 'loṭ', 'prathama', 'ekavacana'],
+  ['at', 'laṅ', 'prathama', 'ekavacana'],
+  ['an', 'laṅ', 'prathama', 'bahuvacana'],
+  ['am', 'laṅ', 'uttama', 'ekavacana'],
+];
+
+const DEV_CONS = {
+  'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ṅ',
+  'च': 'c', 'छ': 'ch', 'ज': 'j', 'झ': 'jh', 'ञ': 'ñ',
+  'ट': 'ṭ', 'ठ': 'ṭh', 'ड': 'ḍ', 'ढ': 'ḍh', 'ण': 'ṇ',
+  'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+  'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+  'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v',
+  'श': 'ś', 'ष': 'ṣ', 'स': 's', 'ह': 'h',
+};
+
+const DEV_VOWELS = {
+  'अ': 'a', 'आ': 'ā', 'इ': 'i', 'ई': 'ī', 'उ': 'u', 'ऊ': 'ū',
+  'ऋ': 'ṛ', 'ॠ': 'ṝ', 'ऌ': 'ḷ', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au',
+};
+
+const DEV_MATRAS = {
+  'ा': 'ā', 'ि': 'i', 'ी': 'ī', 'ु': 'u', 'ू': 'ū',
+  'ृ': 'ṛ', 'ॄ': 'ṝ', 'ॢ': 'ḷ', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au',
+};
+
+const STOPWORDS = new Set([
+  'to', 'a', 'an', 'the', 'of', 'in', 'on', 'at', 'for', 'by', 'with',
+  'from', 'and', 'or', 'be', 'is', 'are', 'am', 'he', 'she', 'it', 'they',
+  'we', 'you', 'i', 'one', 'oneself', 'someone', 'something',
+]);
+
+export function devanagariToIast(text) {
+  const chars = Array.from(text || '');
+  let out = '';
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    const next = chars[i + 1];
+    if (DEV_CONS[c]) {
+      out += DEV_CONS[c];
+      if (next === '्') {
+        i++;
+      } else if (DEV_MATRAS[next]) {
+        out += DEV_MATRAS[next];
+        i++;
+      } else {
+        out += 'a';
+      }
+    } else if (DEV_VOWELS[c]) {
+      out += DEV_VOWELS[c];
+    } else if (c === 'ं' || c === 'ँ') {
+      out += 'ṃ';
+    } else if (c === 'ः') {
+      out += 'ḥ';
+    } else {
+      out += c;
+    }
+  }
+  return out;
+}
+
+function normalizeForm(text) {
+  let s = (text || '').trim();
+  if (!s) return '';
+  if (/[\u0900-\u097F]/.test(s)) s = devanagariToIast(s);
+  return s.replace(/[।॥,.\?!;:'"()\[\]]+/g, '').trim().toLowerCase().replace(/ṁ/g, 'ṃ');
+}
+
+function tokenizeSemantics(text) {
+  if (!text) return new Set();
+  let raw = text;
+  if (/[\u0900-\u097F]/.test(raw)) raw = `${raw} ${devanagariToIast(raw)}`;
+  const tokens = new Set();
+  const matches = raw.toLowerCase().match(/[a-zāīūṛṝḷḹēōṃḥṅñṭḍṇśṣ]+/g) || [];
+  for (const w of matches) {
+    if (w.length <= 1 || STOPWORDS.has(w)) continue;
+    tokens.add(w);
+    for (const suf of ['ing', 'ies', 'es', 'ed', 's']) {
+      if (w.length > suf.length + 2 && w.endsWith(suf)) {
+        const stem = w.slice(0, -suf.length) + (suf === 'ies' ? 'y' : '');
+        tokens.add(stem);
+        if ((suf === 'ing' || suf === 'ed') && !stem.endsWith('e')) tokens.add(`${stem}e`);
+        break;
+      }
+    }
+  }
+  return tokens;
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a) return b.length;
+  if (!b) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const curr = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr.push(Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost));
+    }
+    prev = curr;
+  }
+  return prev[b.length];
+}
+
+function peelUpasargas(iastForm) {
+  const splits = [[null, null, '', iastForm]];
+  const seen = new Set([`:${iastForm}`]);
+  const add = (u, ud, us, rem) => {
+    const k = `${u || ''}:${rem}`;
+    if (!seen.has(k) && rem.length >= 3) {
+      seen.add(k);
+      splits.push([u, ud, us, rem]);
+    }
+  };
+  for (const [u, ud, us] of UPASARGAS) {
+    if (iastForm.startsWith(u) && iastForm.length - u.length >= 3) {
+      add(u, ud, us, iastForm.slice(u.length));
+    }
+    if (u.endsWith('a') && iastForm.startsWith(`${u.slice(0, -1)}ā`)) {
+      add(u, ud, us, `a${iastForm.slice(u.length)}`);
+    }
+    if (u === 'vi' && iastForm.startsWith('vy') && iastForm.length >= 5) {
+      add(u, ud, us, iastForm.slice(2));
+    }
+    if (u === 'anu' && iastForm.startsWith('anv') && iastForm.length >= 6) {
+      add(u, ud, us, iastForm.slice(3));
+    }
+  }
+  return splits;
+}
+
+export class ReverseDhatuTracer {
+  constructor(data) {
+    this.data = data;
+    this.index = new Map();
+    this.stems = [];
+    this._buildIndex();
+  }
+
+  _buildIndex() {
+    for (const d of this.data.dhatus || []) {
+      const latStem = d.lakaras?.['laṭ']?.stemIast || d.iast;
+      this.stems.push({
+        dhatuId: d.id,
+        dhatu: d.iast,
+        dhatuDeva: d.deva,
+        gana: d.gana,
+        ganaName: d.ganaName,
+        ganaDeva: d.ganaDeva,
+        pada: d.pada,
+        meaning: d.meaning,
+        stem: latStem.toLowerCase(),
+      });
+
+      for (const [lakara, lObj] of Object.entries(d.lakaras || {})) {
+        for (const [purusha, vMap] of Object.entries(lObj.forms || {})) {
+          for (const [vacana, f] of Object.entries(vMap || {})) {
+            const key = normalizeForm(f.iast);
+            if (!key) continue;
+            const entry = {
+              dhatuId: d.id,
+              dhatu: d.iast,
+              dhatuDeva: d.deva,
+              gana: d.gana,
+              ganaName: d.ganaName,
+              ganaDeva: d.ganaDeva,
+              pada: lObj.pada || d.pada,
+              meaning: d.meaning,
+              lakara,
+              purusha,
+              vacana,
+              formIast: f.iast,
+              formDeva: f.deva,
+              baseDeva: f.baseDeva || f.deva,
+              suffixDeva: f.suffixDeva || '',
+            };
+            if (!this.index.has(key)) this.index.set(key, []);
+            this.index.get(key).push(entry);
+          }
+        }
+      }
+    }
+  }
+
+  trace(form, context = '', topK = 5) {
+    const norm = normalizeForm(form);
+    if (!norm) return [];
+
+    const splits = peelUpasargas(norm);
+    const ctxTokens = tokenizeSemantics(context);
+    const raw = [];
+    const seen = new Set();
+
+    // 1. Exact index lookup (bare + upasarga-peeled)
+    for (const [upaIast, upaDeva, upaSense, rem] of splits) {
+      const hits = this.index.get(rem) || [];
+      for (const h of hits) {
+        const dk = `${h.dhatuId}|${upaIast || ''}|${h.lakara}|${h.purusha}|${h.vacana}`;
+        if (seen.has(dk)) continue;
+        seen.add(dk);
+        const shiftKey = upaIast ? `${upaIast}:${h.dhatu}` : '';
+        const shifted = UPASARGA_SHIFTS[shiftKey] || null;
+        const morphScore = !upaIast ? 1.0 : (shifted ? 0.99 : 0.94);
+        raw.push({
+          ...h,
+          upasarga: upaIast,
+          upasargaDeva: upaDeva,
+          upasargaSense: upaSense,
+          effectiveMeaning: shifted || h.meaning,
+          idiomaticShift: Boolean(shifted),
+          matchType: upaIast ? 'exact_upasarga' : 'exact',
+          morphScore,
+        });
+      }
+    }
+
+    // 2. Pāṇinian suffix/stem fallback if no exact hit
+    if (raw.length === 0) {
+      for (const [upaIast, upaDeva, upaSense, rem] of splits) {
+        for (const [suf, lakara, purusha, vacana] of FALLBACK_SUFFIXES) {
+          if (!rem.endsWith(suf) || rem.length <= suf.length + 1) continue;
+          let rawStem = rem.slice(0, -suf.length);
+          if (lakara === 'laṅ' && rawStem.startsWith('a') && rawStem.length >= 3) rawStem = rawStem.slice(1);
+          const bare = rawStem.endsWith('a') && rawStem.length >= 3 ? rawStem.slice(0, -1) : rawStem;
+          for (const st of this.stems) {
+            const catBare = st.stem.endsWith('a') && st.stem.length >= 3 ? st.stem.slice(0, -1) : st.stem;
+            const dist = Math.min(
+              levenshtein(rawStem, st.stem),
+              levenshtein(bare, catBare),
+              levenshtein(bare, st.dhatu.toLowerCase()),
+            );
+            const sim = 1 - dist / Math.max(rawStem.length, st.stem.length, 1);
+            if (sim < 0.62) continue;
+            const dk = `${st.dhatuId}|${upaIast || ''}|${lakara}|${purusha}|${vacana}`;
+            if (seen.has(dk)) continue;
+            seen.add(dk);
+            const shifted = upaIast ? UPASARGA_SHIFTS[`${upaIast}:${st.dhatu}`] || null : null;
+            raw.push({
+              ...st,
+              lakara,
+              purusha,
+              vacana,
+              formIast: rem,
+              formDeva: form,
+              baseDeva: st.dhatuDeva,
+              suffixDeva: suf,
+              upasarga: upaIast,
+              upasargaDeva: upaDeva,
+              upasargaSense: upaSense,
+              effectiveMeaning: shifted || st.meaning,
+              idiomaticShift: Boolean(shifted),
+              matchType: 'morphological_fallback',
+              morphScore: Number((0.45 + sim * 0.35).toFixed(3)),
+            });
+          }
+          if (raw.length > 0) break;
+        }
+      }
+    }
+
+    if (raw.length === 0) return [];
+
+    // 3. Semantic context reranking
+    const scored = raw.map((c) => {
+      let semBoost = 0;
+      const reasons = [
+        c.matchType === 'exact_upasarga'
+          ? `Exact match (${c.upasarga} + √${c.dhatu})`
+          : c.matchType === 'exact'
+            ? 'Exact conjugation match'
+            : 'Pāṇinian stem/suffix match',
+      ];
+
+      if (ctxTokens.size > 0) {
+        const mTokens = tokenizeSemantics(`${c.effectiveMeaning} ${c.upasargaSense || ''}`);
+        const overlap = [...ctxTokens].filter((t) => mTokens.has(t));
+        if (overlap.length > 0) {
+          const sim = overlap.length / Math.max(1, Math.sqrt(mTokens.size * Math.min(ctxTokens.size, 8)));
+          semBoost += Math.min(1.8, sim * 2.4);
+          reasons.push(`Semantic match (${overlap.slice(0, 3).join(', ')})`);
+          if (c.idiomaticShift) {
+            semBoost += 0.65;
+            reasons.push(`Idiomatic ${c.upasarga}+√${c.dhatu} sense`);
+          }
+        }
+        const cues = LAKARA_CUES[c.lakara];
+        if (cues) {
+          const cueHits = [...ctxTokens].filter((t) => cues.has(t));
+          if (cueHits.length > 0) {
+            semBoost += 0.45;
+            reasons.push(`${c.lakara} cue (${cueHits.slice(0, 2).join(', ')})`);
+          }
+        }
+        if (c.lakara === 'loṭ' && context.includes('!')) {
+          semBoost += 0.35;
+          reasons.push('Imperative punctuation');
+        }
+      }
+
+      const logit = c.morphScore * 3.2 + semBoost * 2.2;
+      return { ...c, semanticScore: Number(semBoost.toFixed(3)), reasons, _logit: logit };
+    });
+
+    scored.sort((a, b) => b._logit - a._logit || b.morphScore - a.morphScore || a.dhatu.localeCompare(b.dhatu));
+    const top = scored.slice(0, topK);
+    const maxL = Math.max(...top.map((c) => c._logit));
+    const exps = top.map((c) => Math.exp(c._logit - maxL));
+    const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+
+    return top.map((c, idx) => {
+      const prob = Number((exps[idx] / sumExp).toFixed(4));
+      const conf = Number(Math.min(0.99, prob * (c.matchType.startsWith('exact') ? 0.98 : 0.78)).toFixed(3));
+      const { _logit, ...clean } = c;
+      return { ...clean, probability: prob, confidence: conf };
+    });
+  }
+}
