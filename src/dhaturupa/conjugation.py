@@ -287,9 +287,9 @@ SPECIAL_STEMS: dict[str, str] = {
     # Gaṇa 7
     'rudh':  'ruṇadh',
     'bhid':  'bhinad',
-    'yuj':   'yuñj',
+    'yuj':   'yunaj',
     'chid':  'chinad',
-    'bhuj':  'bhuñj',
+    'bhuj':  'bhunaj',
     'piṣ':   'piṇaṣ',
     'añj':   'anaj',
     'bhañj': 'bhanaj',
@@ -495,8 +495,405 @@ def _join_stem_ending(stem: str, ending: str) -> str:
         if ending in ('mi', 'vaḥ', 'maḥ', 'vahe', 'mahe'):
             return stem[:-1] + 'ā' + ending
 
+    # ── Internal consonant sandhi (hal-sandhi) at stem–ending boundary ──
+    # Bartholomae's law (Pāṇini 8.2.40 jhaṣas tathor dho 'dhaḥ + 8.4.53 jhalāṃ jaś jhaśi):
+    # voiced aspirate + t/th → voiced stop + dh (e.g. ruṇadh + ti → ruṇaddhi, rundh + taḥ → runddhaḥ)
+    if stem.endswith(('dh', 'bh', 'gh')):
+        lead = stem[:-2]
+        asp = stem[-2:]
+        voiced = {'dh': 'd', 'bh': 'b', 'gh': 'g'}[asp]
+        unvoiced = {'dh': 't', 'bh': 'p', 'gh': 'k'}[asp]
+        if ending.startswith('th'):
+            return lead + voiced + 'dh' + ending[2:]
+        if ending.startswith('t'):
+            return lead + voiced + 'dh' + ending[1:]
+        if ending.startswith('s'):
+            if asp == 'gh':
+                return lead + 'kṣ' + ending[1:]
+            return lead + unvoiced + ending
+
+    # Voiced dental stop d + t/th/s → tt/tth/ts (e.g. bhinad + ti → bhinatti, ad + ti → atti)
+    if stem_end == 'd':
+        if ending.startswith('th'):
+            return stem[:-1] + 'tth' + ending[2:]
+        if ending.startswith('t'):
+            return stem[:-1] + 'tt' + ending[1:]
+        if ending.startswith('s'):
+            return stem[:-1] + 't' + ending
+
+    # Palatal j/c + t/th/s → kt/kth/kṣ (e.g. yunaj + ti → yunakti, vac + ti → vakti)
+    if stem_end in ('j', 'c'):
+        if ending.startswith('th'):
+            return stem[:-1] + 'kth' + ending[2:]
+        if ending.startswith('t'):
+            return stem[:-1] + 'kt' + ending[1:]
+        if ending.startswith('s'):
+            return stem[:-1] + 'kṣ' + ending[1:]
+
+    # Retroflex/palatal sibilant ṣ/ś + t/th/s → ṣṭ/ṣṭh/kṣ (e.g. dviṣ + ti → dveṣṭi, piṇaṣ + ti → pinaṣṭi)
+    if stem_end in ('ṣ', 'ś'):
+        if ending.startswith('th'):
+            return stem[:-1] + 'ṣṭh' + ending[2:]
+        if ending.startswith('t'):
+            return stem[:-1] + 'ṣṭ' + ending[1:]
+        if ending.startswith('s'):
+            return stem[:-1] + 'kṣ' + ending[1:]
+
     # Default: simple concatenation
     return stem + ending
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Liṭ (Perfect / parokṣa-bhūta) canonical tables & abhyāsa reduplication
+# ═══════════════════════════════════════════════════════════════════════════
+
+SPECIAL_LIT_TABLES: dict[str, dict[str, list[list[str]]]] = {
+    'bhū': {
+        'parasmaipada': [
+            ['babhūva', 'babhūvatuḥ', 'babhūvuḥ'],
+            ['babhūvitha', 'babhūvathuḥ', 'babhūva'],
+            ['babhūva', 'babhūviva', 'babhūvima'],
+        ],
+    },
+    'kṛ': {
+        'parasmaipada': [
+            ['cakāra', 'cakratuḥ', 'cakruḥ'],
+            ['cakartha', 'cakrathuḥ', 'cakra'],
+            ['cakāra', 'cakṛva', 'cakṛma'],
+        ],
+        'ātmanepada': [
+            ['cakre', 'cakrāte', 'cakrire'],
+            ['cakṛṣe', 'cakrāthe', 'cakṛḍhve'],
+            ['cakre', 'cakṛvahe', 'cakṛmahe'],
+        ],
+    },
+    'as': {
+        'parasmaipada': [
+            ['āsa', 'āsatuḥ', 'āsuḥ'],
+            ['āsitha', 'āsathuḥ', 'āsa'],
+            ['āsa', 'āsiva', 'āsima'],
+        ],
+    },
+    'gam': {
+        'parasmaipada': [
+            ['jagāma', 'jagmatuḥ', 'jagmuḥ'],
+            ['jagantha', 'jagmathuḥ', 'jagma'],
+            ['jagāma', 'jagmiva', 'jagmima'],
+        ],
+    },
+    'vac': {
+        'parasmaipada': [
+            ['uvāca', 'ūcatuḥ', 'ūcuḥ'],
+            ['uvaktha', 'ūcathuḥ', 'ūca'],
+            ['uvāca', 'ūciva', 'ūcima'],
+        ],
+    },
+    'dā': {
+        'parasmaipada': [
+            ['dadau', 'dadatuḥ', 'daduḥ'],
+            ['daditha', 'dadathuḥ', 'dada'],
+            ['dadau', 'dadiva', 'dadima'],
+        ],
+        'ātmanepada': [
+            ['dade', 'dadāte', 'dadire'],
+            ['dadiṣe', 'dadāthe', 'dadiḍhve'],
+            ['dade', 'dadivahe', 'dadimahe'],
+        ],
+    },
+    'dhā': {
+        'parasmaipada': [
+            ['dadhau', 'dadhatuḥ', 'dadhuḥ'],
+            ['dadhitha', 'dadhathuḥ', 'dadha'],
+            ['dadhau', 'dadhiva', 'dadhima'],
+        ],
+        'ātmanepada': [
+            ['dadhe', 'dadhāte', 'dadhire'],
+            ['dadhiṣe', 'dadhāthe', 'dadhiḍhve'],
+            ['dadhe', 'dadhivahe', 'dadhimahe'],
+        ],
+    },
+    'sthā': {
+        'parasmaipada': [
+            ['tasthau', 'tasthatuḥ', 'tasthuḥ'],
+            ['tasthitha', 'tasthathuḥ', 'tastha'],
+            ['tasthau', 'tasthiva', 'tasthima'],
+        ],
+    },
+    'pā': {
+        'parasmaipada': [
+            ['papau', 'papatuḥ', 'papuḥ'],
+            ['papitha', 'papathuḥ', 'papa'],
+            ['papau', 'papiva', 'papima'],
+        ],
+    },
+    'jñā': {
+        'parasmaipada': [
+            ['jajñau', 'jajñatuḥ', 'jajñuḥ'],
+            ['jajñitha', 'jajñathuḥ', 'jajña'],
+            ['jajñau', 'jajñiva', 'jajñima'],
+        ],
+        'ātmanepada': [
+            ['jajñe', 'jajñāte', 'jajñire'],
+            ['jajñiṣe', 'jajñāthe', 'jajñiḍhve'],
+            ['jajñe', 'jajñivahe', 'jajñimahe'],
+        ],
+    },
+    'dṛś': {
+        'parasmaipada': [
+            ['dadarśa', 'dadṛśatuḥ', 'dadṛśuḥ'],
+            ['dadarśitha', 'dadṛśathuḥ', 'dadṛśa'],
+            ['dadarśa', 'dadṛśiva', 'dadṛśima'],
+        ],
+    },
+    'han': {
+        'parasmaipada': [
+            ['jaghāna', 'jaghnatuḥ', 'jaghnuḥ'],
+            ['jaghantha', 'jaghnathuḥ', 'jaghna'],
+            ['jaghāna', 'jaghniva', 'jaghnima'],
+        ],
+    },
+    'jan': {
+        'ātmanepada': [
+            ['jajñe', 'jajñāte', 'jajñire'],
+            ['jajñiṣe', 'jajñāthe', 'jajñiḍhve'],
+            ['jajñe', 'jajñivahe', 'jajñimahe'],
+        ],
+    },
+    'i': {
+        'parasmaipada': [
+            ['iyāya', 'īyatuḥ', 'īyuḥ'],
+            ['iyayitha', 'īyathuḥ', 'īya'],
+            ['iyāya', 'īyiva', 'īyima'],
+        ],
+    },
+    'śru': {
+        'parasmaipada': [
+            ['śuśrāva', 'śuśruvatuḥ', 'śuśruvuḥ'],
+            ['śuśrotha', 'śuśruvathuḥ', 'śuśruva'],
+            ['śuśrāva', 'śuśruva', 'śuśruma'],
+        ],
+    },
+    'nī': {
+        'parasmaipada': [
+            ['nināya', 'ninyatuḥ', 'ninyuḥ'],
+            ['ninayitha', 'ninyathuḥ', 'ninya'],
+            ['nināya', 'ninyiva', 'ninyima'],
+        ],
+        'ātmanepada': [
+            ['ninye', 'ninyāte', 'ninyire'],
+            ['ninyiṣe', 'ninyāthe', 'ninyiḍhve'],
+            ['ninye', 'ninyivahe', 'ninyimahe'],
+        ],
+    },
+    'ji': {
+        'parasmaipada': [
+            ['jigāya', 'jigyatuḥ', 'jigyuḥ'],
+            ['jigayitha', 'jigyathuḥ', 'jigya'],
+            ['jigāya', 'jigyiva', 'jigyima'],
+        ],
+    },
+    'labh': {
+        'ātmanepada': [
+            ['lebhe', 'lebhāte', 'lebhire'],
+            ['lebhiṣe', 'lebhāthe', 'lebhiḍhve'],
+            ['lebhe', 'lebhivahe', 'lebhimahe'],
+        ],
+    },
+    'man': {
+        'ātmanepada': [
+            ['mene', 'menāte', 'menire'],
+            ['meniṣe', 'menāthe', 'meniḍhve'],
+            ['mene', 'menivahe', 'menimahe'],
+        ],
+    },
+    'pat': {
+        'parasmaipada': [
+            ['papāta', 'petatuḥ', 'petuḥ'],
+            ['petitha', 'petathuḥ', 'peta'],
+            ['papāta', 'petiva', 'petima'],
+        ],
+    },
+    'vad': {
+        'parasmaipada': [
+            ['uvāda', 'ūdatuḥ', 'ūduḥ'],
+            ['uvaditha', 'ūdathuḥ', 'ūda'],
+            ['uvāda', 'ūdiva', 'ūdima'],
+        ],
+    },
+    'vas': {
+        'parasmaipada': [
+            ['uvāsa', 'ūṣatuḥ', 'ūṣuḥ'],
+            ['uvasitha', 'ūṣathuḥ', 'ūṣa'],
+            ['uvāsa', 'ūṣiva', 'ūṣima'],
+        ],
+    },
+    'grah': {
+        'parasmaipada': [
+            ['jagrāha', 'jagṛhatuḥ', 'jagṛhuḥ'],
+            ['jagrahitha', 'jagṛhathuḥ', 'jagṛha'],
+            ['jagrāha', 'jagṛhiva', 'jagṛhima'],
+        ],
+    },
+    'āp': {
+        'parasmaipada': [
+            ['āpa', 'āpatuḥ', 'āpuḥ'],
+            ['āpitha', 'āpathuḥ', 'āpa'],
+            ['āpa', 'āpiva', 'āpima'],
+        ],
+    },
+    'vid': {
+        'parasmaipada': [
+            ['viveda', 'vividatuḥ', 'vividuḥ'],
+            ['viveditha', 'vividathuḥ', 'vivida'],
+            ['viveda', 'vividiva', 'vividima'],
+        ],
+    },
+    'rudh': {
+        'parasmaipada': [
+            ['rurodha', 'rurudhatuḥ', 'rurudhuḥ'],
+            ['rurodhitha', 'rurudhathuḥ', 'rurudha'],
+            ['rurodha', 'rurudhiva', 'rurudhima'],
+        ],
+        'ātmanepada': [
+            ['rurudhe', 'rurudhāte', 'rurudhire'],
+            ['rurudhiṣe', 'rurudhāthe', 'rurudhiḍhve'],
+            ['rurudhe', 'rurudhivahe', 'rurudhimahe'],
+        ],
+    },
+    'bhid': {
+        'parasmaipada': [
+            ['bibheda', 'bibhidatuḥ', 'bibhiduḥ'],
+            ['bibheditha', 'bibhidathuḥ', 'bibhida'],
+            ['bibheda', 'bibhidiva', 'bibhidima'],
+        ],
+    },
+    'chid': {
+        'parasmaipada': [
+            ['ciccheda', 'cicchidatuḥ', 'cicchiduḥ'],
+            ['ciccheditha', 'cicchidathuḥ', 'cicchida'],
+            ['ciccheda', 'cicchidiva', 'cicchidima'],
+        ],
+    },
+    'yuj': {
+        'parasmaipada': [
+            ['yuyoja', 'yuyujatuḥ', 'yuyujuḥ'],
+            ['yuyojitha', 'yuyujathuḥ', 'yuyuja'],
+            ['yuyoja', 'yuyujiva', 'yuyujima'],
+        ],
+        'ātmanepada': [
+            ['yuyuje', 'yuyujāte', 'yuyujire'],
+            ['yuyujiṣe', 'yuyujāthe', 'yuyujiḍhve'],
+            ['yuyuje', 'yuyujivahe', 'yuyujimahe'],
+        ],
+    },
+    'bhuj': {
+        'parasmaipada': [
+            ['bubhoja', 'bubhujatuḥ', 'bubhujuḥ'],
+            ['bubhojitha', 'bubhujathuḥ', 'bubhuja'],
+            ['bubhoja', 'bubhujiva', 'bubhujima'],
+        ],
+        'ātmanepada': [
+            ['bubhuje', 'bubhujāte', 'bubhujire'],
+            ['bubhujiṣe', 'bubhujāthe', 'bubhujiḍhve'],
+            ['bubhuje', 'bubhujivahe', 'bubhujimahe'],
+        ],
+    },
+    'smṛ': {
+        'parasmaipada': [
+            ['sasmāra', 'sasmaratuḥ', 'sasmaruḥ'],
+            ['sasmartha', 'sasmarathuḥ', 'sasmara'],
+            ['sasmāra', 'sasmariva', 'sasmarima'],
+        ],
+    },
+    'vṛt': {
+        'ātmanepada': [
+            ['vavṛte', 'vavṛtāte', 'vavṛtire'],
+            ['vavṛtiṣe', 'vavṛtāthe', 'vavṛtiḍhve'],
+            ['vavṛte', 'vavṛtivahe', 'vavṛtimahe'],
+        ],
+    },
+    'yā': {
+        'parasmaipada': [
+            ['yayau', 'yayatuḥ', 'yayuḥ'],
+            ['yayitha', 'yayathuḥ', 'yaya'],
+            ['yayau', 'yayiva', 'yayima'],
+        ],
+    },
+    'hā': {
+        'parasmaipada': [
+            ['jahau', 'jahatuḥ', 'jahuḥ'],
+            ['jahitha', 'jahathuḥ', 'jaha'],
+            ['jahau', 'jahiva', 'jahima'],
+        ],
+    },
+    'bhī': {
+        'parasmaipada': [
+            ['bibhāya', 'bibhyatuḥ', 'bibhyuḥ'],
+            ['bibhayitha', 'bibhyathuḥ', 'bibhya'],
+            ['bibhāya', 'bibhyiva', 'bibhyima'],
+        ],
+    },
+    'hṛ': {
+        'parasmaipada': [
+            ['jahāra', 'jahratuḥ', 'jahruḥ'],
+            ['jahartha', 'jahrathuḥ', 'jahra'],
+            ['jahāra', 'jahṛva', 'jahṛma'],
+        ],
+    },
+}
+
+_ABHYASA_MAP: dict[str, str] = {
+    'kh': 'c', 'k': 'c',
+    'gh': 'j', 'g': 'j', 'h': 'j',
+    'ch': 'c', 'jh': 'j',
+    'ṭh': 'ṭ', 'ḍh': 'ḍ',
+    'th': 't', 'dh': 'd',
+    'ph': 'p', 'bh': 'b',
+}
+
+
+def _build_lit_stems(dhatu: str, root_vowel: str) -> tuple[str, str]:
+    """Build (strong_stem, weak_stem) for regular Pāṇinian liṭ (abhyāsa reduplication)."""
+    vowels = set('aāiīuūṛṝḷeo')
+    if not dhatu or dhatu[0] in vowels:
+        # Vowel-initial roots lengthen initial vowel (e.g., ad → ād, as → ās)
+        vrddhi_v = apply_vrddhi(dhatu[0]) if dhatu else ''
+        stem = vrddhi_v + dhatu[1:]
+        return stem, stem
+
+    # Extract initial consonant (handle s+stop like sth → t, sp → p, and aspirated digraphs)
+    cons_source = dhatu
+    if len(dhatu) >= 2 and dhatu[0] in ('s', 'ś', 'ṣ') and dhatu[1] not in vowels and dhatu[1] not in ('y', 'r', 'l', 'v', 'm', 'n'):
+        cons_source = dhatu[1:]
+
+    if len(cons_source) >= 2 and cons_source[:2] in _ABHYASA_MAP:
+        abhyasa_c = _ABHYASA_MAP[cons_source[:2]]
+    else:
+        abhyasa_c = _ABHYASA_MAP.get(cons_source[0], cons_source[0])
+
+    # Abhyāsa vowel: shorten & flatten ṛ/ṝ → a
+    if root_vowel in ('i', 'ī'):
+        abhyasa_v = 'i'
+    elif root_vowel in ('u', 'ū'):
+        abhyasa_v = 'u'
+    else:
+        abhyasa_v = 'a'
+
+    abhyasa = abhyasa_c + abhyasa_v
+
+    # Strong stem: vṛddhi for medial 'a' before single consonant or final vowel, else guṇa
+    v_idx = dhatu.find(root_vowel)
+    after_v = dhatu[v_idx + len(root_vowel):] if v_idx != -1 else ''
+    # Count consonants after root_vowel (treat digraph aspirates as 1 consonant)
+    single_final_c = len(after_v) == 1 or after_v in ('kh', 'gh', 'ch', 'jh', 'ṭh', 'ḍh', 'th', 'dh', 'ph', 'bh')
+    if root_vowel == 'a' and single_final_c:
+        strong_base = _replace_vowel(dhatu, root_vowel, 'ā')
+    elif not after_v:
+        strong_base = _replace_vowel(dhatu, root_vowel, apply_vrddhi(root_vowel))
+    else:
+        strong_base = _replace_vowel(dhatu, root_vowel, apply_guna(root_vowel))
+
+    return abhyasa + strong_base, abhyasa + dhatu
 
 
 def _add_augment(stem: str) -> str:
@@ -576,6 +973,28 @@ def conjugate(
     # Apply augment for past/conditional lakāras
     use_augment = lakara in ('laṅ', 'luṅ', 'lṛṅ')
 
+    # Fast-path canonical liṭ (perfect) tables for major & irregular roots
+    if lakara == 'liṭ' and dhatu_root in SPECIAL_LIT_TABLES:
+        lit_pada_table = SPECIAL_LIT_TABLES[dhatu_root].get(resolved_pada)
+        if lit_pada_table is not None:
+            purusha_keys = ['prathama', 'madhyama', 'uttama']
+            vacana_keys = ['ekavacana', 'dvivacana', 'bahuvacana']
+            forms = {
+                p_key: {v_key: lit_pada_table[p_idx][v_idx] for v_idx, v_key in enumerate(vacana_keys)}
+                for p_idx, p_key in enumerate(purusha_keys)
+            }
+            return {
+                'dhatu': dhatu_root,
+                'gana': gana,
+                'gana_name': GANA_NAMES.get(gana, ''),
+                'meaning': dhatu_data['meaning'],
+                'lakara': lakara,
+                'lakara_name': LAKARA_NAMES.get(lakara, lakara),
+                'pada': resolved_pada,
+                'stem': lit_pada_table[0][0],
+                'forms': forms,
+            }
+
     # For future lakāras, use the root directly (not present stem)
     if lakara in ('lṛṭ', 'lṛṅ'):
         # Future stem: apply guṇa to root vowel
@@ -583,7 +1002,9 @@ def conjugate(
         future_stem = _replace_vowel(dhatu_root, root_vowel, guna_v)
         working_strong = future_stem
         working_weak = future_stem
-    elif lakara in ('liṭ', 'luṭ', 'luṅ', 'āśīrliṅ'):
+    elif lakara == 'liṭ':
+        working_strong, working_weak = _build_lit_stems(dhatu_root, root_vowel)
+    elif lakara in ('luṭ', 'luṅ', 'āśīrliṅ'):
         # Use root (or guṇa form) as base
         guna_v = apply_guna(root_vowel)
         base_stem = _replace_vowel(dhatu_root, root_vowel, guna_v)
@@ -602,8 +1023,14 @@ def conjugate(
         forms[p_key] = {}
         for v_idx, v_key in enumerate(vacana_keys):
             ending = endings[p_idx][v_idx]
-            
-            is_strong = (p_key == 'prathama' and v_key in ('ekavacana', 'dvivacana')) or (p_key == 'uttama' and v_key == 'ekavacana')
+
+            if lakara == 'loṭ':
+                is_strong = (resolved_pada == 'parasmaipada' and p_key == 'prathama' and v_key == 'ekavacana') or (p_key == 'uttama')
+            elif lakara == 'liṭ':
+                is_strong = (resolved_pada == 'parasmaipada' and v_key == 'ekavacana')
+            else:
+                # Pāṇini 1.2.4 (sārvadhātukam apit): Parasmaipada singular is strong; dual/plural and Ātmanepada are weak
+                is_strong = (resolved_pada == 'parasmaipada' and v_key == 'ekavacana')
             working_stem = working_strong if is_strong else working_weak
             
             if lakara == 'vidhiliṅ' and not working_stem.endswith('a'):

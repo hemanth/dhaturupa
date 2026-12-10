@@ -64,10 +64,51 @@ const UPASARGA_SHIFTS = {
 const LAKARA_CUES = {
   'laṭ': new Set(['now', 'today', 'present', 'currently', 'always', 'every', 'daily', 'is', 'are', 'am', 'does', 'adhunā', 'adya', 'sadā']),
   'laṅ': new Set(['yesterday', 'past', 'ago', 'was', 'were', 'did', 'once', 'before', 'earlier', 'hyaḥ', 'purā', 'abhavat', 'āsīt']),
+  'liṭ': new Set(['perfect', 'once', 'long', 'ago', 'remote', 'past', 'became', 'happened', 'did', 'made', 'spoke', 'said', 'went', 'purā', 'babhūva', 'cakāra', 'āsa']),
   'lṛṭ': new Set(['tomorrow', 'will', 'shall', 'future', 'soon', 'later', 'next', 'śvaḥ', 'bhaviṣyati']),
   'loṭ': new Set(['please', 'command', 'order', 'imperative', 'let', 'must', 'go', 'come', 'do', 'bhavatu', 'kuru', 'gaccha']),
   'vidhiliṅ': new Set(['should', 'would', 'may', 'might', 'could', 'ought', 'wish', 'if', 'optative', 'potential', 'yadi', 'cet', 'syāt']),
 };
+
+const PERIPHRASTIC_AUX_TABLES = [
+  ['bhū', ['ām', 'āṃ'], 'parasmaipada', [
+    ['babhūva', 'babhūvatuḥ', 'babhūvuḥ'],
+    ['babhūvitha', 'babhūvathuḥ', 'babhūva'],
+    ['babhūva', 'babhūviva', 'babhūvima'],
+  ]],
+  ['kṛ', ['āñ', 'āṃ', 'ām', 'ān'], 'parasmaipada', [
+    ['cakāra', 'cakratuḥ', 'cakruḥ'],
+    ['cakartha', 'cakrathuḥ', 'cakra'],
+    ['cakāra', 'cakṛva', 'cakṛma'],
+  ]],
+  ['kṛ', ['āñ', 'āṃ', 'ām', 'ān'], 'ātmanepada', [
+    ['cakre', 'cakrāte', 'cakrire'],
+    ['cakṛṣe', 'cakrāthe', 'cakṛḍhve'],
+    ['cakre', 'cakṛvahe', 'cakṛmahe'],
+  ]],
+  ['as', ['ām'], 'parasmaipada', [
+    ['āsa', 'āsatuḥ', 'āsuḥ'],
+    ['āsitha', 'āsathuḥ', 'āsa'],
+    ['āsa', 'āsiva', 'āsima'],
+  ]],
+];
+
+const PERIPHRASTIC_AUX_SUFFIXES = (() => {
+  const purushas = ['prathama', 'madhyama', 'uttama'];
+  const vacanas = ['ekavacana', 'dvivacana', 'bahuvacana'];
+  const out = [];
+  for (const [auxRoot, conns, pada, grid] of PERIPHRASTIC_AUX_TABLES) {
+    for (let pi = 0; pi < 3; pi++) {
+      for (let vi = 0; vi < 3; vi++) {
+        for (const conn of conns) {
+          out.push([conn + grid[pi][vi], auxRoot, pada, purushas[pi], vacanas[vi]]);
+        }
+      }
+    }
+  }
+  out.sort((a, b) => b[0].length - a[0].length);
+  return out;
+})();
 
 const FALLBACK_SUFFIXES = [
   ['anti', 'laṭ', 'prathama', 'bahuvacana'],
@@ -232,13 +273,14 @@ export class ReverseDhatuTracer {
     this.data = data;
     this.index = new Map();
     this.stems = [];
+    this.byRoot = new Map();
     this._buildIndex();
   }
 
   _buildIndex() {
     for (const d of this.data.dhatus || []) {
       const latStem = d.lakaras?.['laṭ']?.stemIast || d.iast;
-      this.stems.push({
+      const stemEntry = {
         dhatuId: d.id,
         dhatu: d.iast,
         dhatuDeva: d.deva,
@@ -248,7 +290,9 @@ export class ReverseDhatuTracer {
         pada: d.pada,
         meaning: d.meaning,
         stem: latStem.toLowerCase(),
-      });
+      };
+      this.stems.push(stemEntry);
+      if (!this.byRoot.has(d.iast)) this.byRoot.set(d.iast, stemEntry);
 
       for (const [lakara, lObj] of Object.entries(d.lakaras || {})) {
         for (const [purusha, vMap] of Object.entries(lObj.forms || {})) {
@@ -280,6 +324,95 @@ export class ReverseDhatuTracer {
     }
   }
 
+  _reverseCausativeCandidates(base) {
+    const results = [];
+    const seen = new Set();
+    const add = (root, isCausative) => {
+      const entry = this.byRoot.get(root);
+      if (entry && !seen.has(root)) {
+        seen.add(root);
+        results.push([entry, isCausative]);
+      }
+    };
+
+    // 1. Exact Gaṇa 10 stem match (e.g. coray + a = coraya → cur)
+    const stemWithA = `${base}a`;
+    for (const st of this.stems) {
+      if (st.gana === 10 && st.stem === stemWithA) add(st.dhatu, false);
+    }
+
+    // 2. Direct root match (e.g. āsāñcakre → ās)
+    add(base, false);
+
+    // 3. Causative (ṇic) or Gaṇa 10 '-ay-' stripping + vṛddhi/guṇa reversal
+    if (base.endsWith('ay') && base.length >= 4) {
+      const core = base.slice(0, -2);
+      const coreEntry = this.byRoot.get(core);
+      if (coreEntry) add(core, coreEntry.gana !== 10);
+
+      if (core.endsWith('āp') && core.length >= 3) {
+        add(core.slice(0, -1), true);
+      }
+
+      const replacements = [
+        ['āv', 'ū'], ['āv', 'u'],
+        ['āy', 'ī'], ['āy', 'i'],
+        ['ār', 'ṛ'], ['ar', 'ṛ'],
+        ['ā', 'a'],
+        ['o', 'u'], ['o', 'ū'],
+        ['e', 'i'], ['e', 'ī'],
+        ['ai', 'i'], ['au', 'u'],
+      ];
+      for (const [src, dst] of replacements) {
+        const idx = core.indexOf(src);
+        if (idx !== -1) {
+          const cand = core.slice(0, idx) + dst + core.slice(idx + src.length);
+          const candEntry = this.byRoot.get(cand);
+          if (candEntry) add(cand, candEntry.gana !== 10);
+        }
+      }
+    }
+
+    return results;
+  }
+
+  _periphrasticLitLookup(rem, form, upaIast, upaDeva, upaSense) {
+    const out = [];
+    for (const [suf, auxRoot, pada, purusha, vacana] of PERIPHRASTIC_AUX_SUFFIXES) {
+      if (!rem.endsWith(suf) || rem.length <= suf.length + 1) continue;
+      const base = rem.slice(0, -suf.length);
+      const matched = this._reverseCausativeCandidates(base);
+      if (matched.length === 0) continue;
+
+      for (const [st, isCausative] of matched) {
+        const shifted = upaIast ? UPASARGA_SHIFTS[`${upaIast}:${st.dhatu}`] || null : null;
+        const morphScore = !upaIast ? 0.98 : (shifted ? 0.97 : 0.93);
+        out.push({
+          ...st,
+          pada,
+          lakara: 'liṭ',
+          purusha,
+          vacana,
+          formIast: rem,
+          formDeva: form,
+          baseDeva: st.dhatuDeva,
+          suffixDeva: suf,
+          auxiliary: auxRoot,
+          isCausative,
+          upasarga: upaIast,
+          upasargaDeva: upaDeva,
+          upasargaSense: upaSense,
+          effectiveMeaning: shifted || st.meaning,
+          idiomaticShift: Boolean(shifted),
+          matchType: 'periphrastic_lit',
+          morphScore,
+        });
+      }
+      if (out.length > 0) break;
+    }
+    return out;
+  }
+
   trace(form, context = '', topK = 5) {
     const norm = normalizeForm(form);
     if (!norm) return [];
@@ -309,6 +442,19 @@ export class ReverseDhatuTracer {
           matchType: upaIast ? 'exact_upasarga' : 'exact',
           morphScore,
         });
+      }
+    }
+
+    // 1b. Periphrastic perfect (ām-liṭ: -āmbabhūva, -āñcakāra, -āmāsa) with optional ṇic causative
+    if (raw.length === 0) {
+      for (const [upaIast, upaDeva, upaSense, rem] of splits) {
+        const hits = this._periphrasticLitLookup(rem, form, upaIast, upaDeva, upaSense);
+        for (const h of hits) {
+          const dk = `${h.dhatuId}|${upaIast || ''}|${h.lakara}|${h.purusha}|${h.vacana}`;
+          if (seen.has(dk)) continue;
+          seen.add(dk);
+          raw.push(h);
+        }
       }
     }
 
@@ -366,7 +512,9 @@ export class ReverseDhatuTracer {
           ? `Exact match (${c.upasarga} + √${c.dhatu})`
           : c.matchType === 'exact'
             ? 'Exact conjugation match'
-            : 'Pāṇinian stem/suffix match',
+            : c.matchType === 'periphrastic_lit'
+              ? `Periphrastic perfect (${c.isCausative ? 'ṇic + ' : ''}ām + √${c.auxiliary || 'bhū'} liṭ)`
+              : 'Pāṇinian stem/suffix match',
       ];
 
       if (ctxTokens.size > 0) {
@@ -407,7 +555,8 @@ export class ReverseDhatuTracer {
 
     return top.map((c, idx) => {
       const prob = Number((exps[idx] / sumExp).toFixed(4));
-      const conf = Number(Math.min(0.99, prob * (c.matchType.startsWith('exact') ? 0.98 : 0.78)).toFixed(3));
+      const tierScale = c.matchType.startsWith('exact') ? 0.98 : (c.matchType === 'periphrastic_lit' ? 0.96 : 0.78);
+      const conf = Number(Math.min(0.99, prob * tierScale).toFixed(3));
       const { _logit, ...clean } = c;
       return { ...clean, probability: prob, confidence: conf };
     });

@@ -579,3 +579,58 @@ class TestReverseTrace:
         assert isinstance(payload, list)
         assert payload[0]["dhatu"] == "bhū"
         assert payload[0]["upasarga"] == "anu"
+
+    def test_trace_lit_perfect_forms(self):
+        from dhaturupa import trace
+        for form, expected_root in [
+            ("बभूव", "bhū"),
+            ("चकार", "kṛ"),
+            ("उवाच", "vac"),
+            ("जगाम", "gam"),
+            ("ददौ", "dā"),
+        ]:
+            res = trace(form)
+            assert len(res) >= 1, f"no trace for {form}"
+            assert res[0]["dhatu"] == expected_root
+            assert res[0]["lakara"] == "liṭ"
+            assert res[0]["purusha"] == "prathama"
+            assert res[0]["vacana"] == "ekavacana"
+
+    def test_trace_gana7_internal_consonant_sandhi(self):
+        from dhaturupa import trace
+        for form, expected_root in [
+            ("रुणद्धि", "rudh"),
+            ("भिनत्ति", "bhid"),
+            ("छिनत्ति", "chid"),
+            ("युनक्ति", "yuj"),
+            ("भुनक्ति", "bhuj"),
+            ("एति", "i"),
+        ]:
+            res = trace(form)
+            assert len(res) >= 1, f"no trace for {form}"
+            assert res[0]["dhatu"] == expected_root
+            assert res[0]["lakara"] == "laṭ"
+            assert res[0]["purusha"] == "prathama"
+            assert res[0]["vacana"] == "ekavacana"
+
+    def test_trace_periphrastic_perfect_am_lit(self):
+        from dhaturupa import trace
+        res = trace("जनयाम्बभूव")
+        assert len(res) >= 1
+        assert res[0]["dhatu"] == "jan"
+        assert res[0]["lakara"] == "liṭ"
+        assert res[0]["match_type"] == "periphrastic_lit"
+        assert res[0]["is_causative"] is True
+        assert res[0]["auxiliary"] == "bhū"
+
+        res_cur = trace("चोरयाञ्चकार")
+        assert res_cur[0]["dhatu"] == "cur"
+        assert res_cur[0]["lakara"] == "liṭ"
+
+        res_kath = trace("कथयामास")
+        assert res_kath[0]["dhatu"] == "kath"
+        assert res_kath[0]["lakara"] == "liṭ"
+
+        res_caus = trace("कारयाञ्चकार")
+        assert res_caus[0]["dhatu"] == "kṛ"
+        assert res_caus[0]["is_causative"] is True

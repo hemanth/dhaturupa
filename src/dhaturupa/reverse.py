@@ -18,7 +18,7 @@ import math
 import re
 from typing import Any
 
-from dhaturupa.conjugation import conjugate, TIN_PRATYAYA
+from dhaturupa.conjugation import conjugate, SPECIAL_LIT_TABLES, SPECIAL_STEMS, TIN_PRATYAYA
 from dhaturupa.data.dhatu_data import DHATU_DATA, GANA_NAMES
 from dhaturupa.transliteration import devanagari_to_iast, iast_to_devanagari
 
@@ -85,6 +85,7 @@ UPASARGA_MEANING_SHIFTS: dict[tuple[str, str], str] = {
 LAKARA_CONTEXT_CUES: dict[str, set[str]] = {
     'laṭ': {'now', 'today', 'present', 'currently', 'always', 'every', 'daily', 'is', 'are', 'am', 'does', 'adhunā', 'adya', 'sadā'},
     'laṅ': {'yesterday', 'past', 'ago', 'was', 'were', 'did', 'once', 'before', 'earlier', 'hyaḥ', 'purā', 'abhavat', 'āsīt'},
+    'liṭ': {'perfect', 'once', 'long', 'ago', 'remote', 'past', 'became', 'happened', 'did', 'made', 'spoke', 'said', 'went', 'purā', 'babhūva', 'cakāra', 'āsa'},
     'lṛṭ': {'tomorrow', 'will', 'shall', 'future', 'soon', 'later', 'next', 'śvaḥ', 'bhaviṣyati'},
     'loṭ': {'please', 'command', 'order', 'imperative', 'let', 'must', 'go', 'come', 'do', 'bhavatu', 'kuru', 'gaccha'},
     'vidhiliṅ': {'should', 'would', 'may', 'might', 'could', 'ought', 'wish', 'if', 'optative', 'potential', 'yadi', 'cet', 'syāt'},
@@ -373,6 +374,131 @@ def _score_semantic_context(
     return boost, reasons
 
 
+@functools.cache
+def _build_periphrastic_aux_suffixes() -> tuple[tuple[str, str, str, str, str], ...]:
+    """Build (suffix, aux_root, pada, purusha, vacana) for ām-liṭ periphrastic perfect."""
+    purusha_keys = ['prathama', 'madhyama', 'uttama']
+    vacana_keys = ['ekavacana', 'dvivacana', 'bahuvacana']
+    entries: list[tuple[str, str, str, str, str]] = []
+
+    aux_connectors: dict[str, tuple[str, ...]] = {
+        'bhū': ('ām', 'āṃ'),
+        'kṛ': ('āñ', 'āṃ', 'ām', 'ān'),
+        'as': ('ām',),
+    }
+
+    for aux_root, connectors in aux_connectors.items():
+        pada_tables = SPECIAL_LIT_TABLES.get(aux_root, {})
+        for pada, grid in pada_tables.items():
+            for p_idx, p_key in enumerate(purusha_keys):
+                for v_idx, v_key in enumerate(vacana_keys):
+                    aux_form = grid[p_idx][v_idx]
+                    for conn in connectors:
+                        entries.append((conn + aux_form, aux_root, pada, p_key, v_key))
+
+    entries.sort(key=lambda x: -len(x[0]))
+    return tuple(entries)
+
+
+def _reverse_causative_candidates(base: str) -> list[tuple[str, bool]]:
+    """Map a pre-ām base (e.g. ``janay``, ``coray``, ``kāray``, ``ās``) to ``(dhatu, is_causative)``."""
+    results: list[tuple[str, bool]] = []
+    seen: set[str] = set()
+
+    def _add(root: str, is_caus: bool) -> None:
+        if root in DHATU_DATA and root not in seen:
+            seen.add(root)
+            results.append((root, is_caus))
+
+    # 1. Exact Gaṇa 10 (curādi) stem match: e.g. coray + a = coraya → cur
+    stem_with_a = base + 'a'
+    for root, spec_stem in SPECIAL_STEMS.items():
+        if spec_stem == stem_with_a and DHATU_DATA.get(root, {}).get('gana') == 10:
+            _add(root, False)
+
+    # 2. Direct non-causative root match (e.g. āsāñcakre → ās, īkṣāñcakre → īkṣ, vidāñcakāra → vid)
+    _add(base, False)
+
+    # 3. Causative (ṇic) or Gaṇa 10 '-ay-' suffix stripping + vṛddhi/guṇa reversal
+    if base.endswith('ay') and len(base) >= 4:
+        core = base[:-2]
+        is_gana10 = DHATU_DATA.get(core, {}).get('gana') == 10
+        _add(core, not is_gana10)
+
+        # Irregular/special -āp- causatives: sthāpay → sthā, dāpay → dā, jñāpay → jñā
+        if core.endswith('āp') and len(core) >= 3:
+            _add(core[:-1], True)
+
+        # Reverse vṛddhi / guṇa vowel strengthening on the causative core
+        # Order: multi-char diphthongs/sequences first, then single vowels
+        replacements = (
+            ('āv', 'ū'), ('āv', 'u'),
+            ('āy', 'ī'), ('āy', 'i'),
+            ('ār', 'ṛ'), ('ar', 'ṛ'),
+            ('ā', 'a'),
+            ('o', 'u'), ('o', 'ū'),
+            ('e', 'i'), ('e', 'ī'),
+            ('ai', 'i'), ('au', 'u'),
+        )
+        for src, dst in replacements:
+            idx = core.find(src)
+            if idx != -1:
+                cand = core[:idx] + dst + core[idx + len(src):]
+                cand_g10 = DHATU_DATA.get(cand, {}).get('gana') == 10
+                _add(cand, not cand_g10)
+
+    return results
+
+
+def _periphrastic_lit_lookup(
+    iast_remainder: str,
+    upa_iast: str | None,
+    upa_deva: str | None,
+    upa_sense: str,
+) -> list[dict[str, Any]]:
+    """Analyze Sanskrit periphrastic perfect (ām-liṭ: ``-āmbabhūva``, ``-āñcakāra``, ``-āmāsa``)."""
+    candidates: list[dict[str, Any]] = []
+    for suf, aux_root, pada, purusha, vacana in _build_periphrastic_aux_suffixes():
+        if not iast_remainder.endswith(suf) or len(iast_remainder) <= len(suf) + 1:
+            continue
+        base = iast_remainder[:-len(suf)]
+        matched_roots = _reverse_causative_candidates(base)
+        if not matched_roots:
+            continue
+
+        for root, is_causative in matched_roots:
+            info = DHATU_DATA[root]
+            shifted = UPASARGA_MEANING_SHIFTS.get((upa_iast, root)) if upa_iast else None
+            base_score = 0.98 if upa_iast is None else (0.97 if shifted else 0.93)
+            candidates.append({
+                'dhatu': root,
+                'dhatu_deva': iast_to_devanagari(root),
+                'gana': info['gana'],
+                'gana_name': GANA_NAMES.get(info['gana'], ''),
+                'meaning': info['meaning'],
+                'effective_meaning': shifted or info['meaning'],
+                'idiomatic_shift': bool(shifted),
+                'upasarga': upa_iast,
+                'upasarga_deva': upa_deva,
+                'upasarga_sense': upa_sense,
+                'lakara': 'liṭ',
+                'pada': pada,
+                'purusha': purusha,
+                'vacana': vacana,
+                'form': iast_remainder,
+                'form_deva': iast_to_devanagari(iast_remainder),
+                'stem': base,
+                'suffix': suf,
+                'auxiliary': aux_root,
+                'is_causative': is_causative,
+                'match_type': 'periphrastic_lit',
+                'morph_score': base_score,
+            })
+        if candidates:
+            break
+    return candidates
+
+
 def _morphological_fallback(
     iast_remainder: str,
     upa_iast: str | None,
@@ -495,6 +621,18 @@ def trace(
                 'morph_score': base_score,
             })
 
+    # 1b. Periphrastic perfect (ām-liṭ: -āmbabhūva, -āñcakāra, -āmāsa) with optional ṇic causative
+    if not raw_candidates:
+        for upa_iast, upa_deva, upa_sense, rem in splits:
+            for cand in _periphrastic_lit_lookup(rem, upa_iast, upa_deva, upa_sense):
+                dedup_key = (cand['dhatu'], upa_iast, cand['lakara'], cand['pada'], cand['purusha'], cand['vacana'])
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                cand['input_form'] = norm
+                cand['input_form_deva'] = iast_to_devanagari(norm)
+                raw_candidates.append(cand)
+
     # 2. Reverse Pāṇinian morphological fallback if no exact index matches
     if not raw_candidates:
         for upa_iast, upa_deva, upa_sense, rem in splits:
@@ -514,11 +652,16 @@ def trace(
     scored: list[dict[str, Any]] = []
     for cand in raw_candidates:
         sem_boost, sem_reasons = _score_semantic_context(cand, context_tokens, context_raw)
-        reasons = [
-            f"exact match ({cand['upasarga']}+√{cand['dhatu']})"
-            if cand['match_type'] == 'exact_upasarga'
-            else ('exact conjugation match' if cand['match_type'] == 'exact' else 'Pāṇinian suffix/stem match')
-        ]
+        if cand['match_type'] == 'exact_upasarga':
+            primary_reason = f"exact match ({cand['upasarga']}+√{cand['dhatu']})"
+        elif cand['match_type'] == 'exact':
+            primary_reason = 'exact conjugation match'
+        elif cand['match_type'] == 'periphrastic_lit':
+            nic_tag = 'ṇic + ' if cand.get('is_causative') else ''
+            primary_reason = f"periphrastic perfect ({nic_tag}ām + √{cand.get('auxiliary', 'bhū')} liṭ)"
+        else:
+            primary_reason = 'Pāṇinian suffix/stem match'
+        reasons = [primary_reason]
         reasons.extend(sem_reasons)
 
         # Log-linear logit combining morphological fidelity and semantic alignment
@@ -542,7 +685,8 @@ def trace(
     for cand, e_val in zip(top, exps):
         prob = round(e_val / total_exp, 4)
         # Calibrated confidence reflects both posterior share and morphological fidelity
-        conf = round(min(0.99, prob * (0.98 if cand['match_type'].startswith('exact') else 0.78)), 3)
+        tier_scale = 0.98 if cand['match_type'].startswith('exact') else (0.96 if cand['match_type'] == 'periphrastic_lit' else 0.78)
+        conf = round(min(0.99, prob * tier_scale), 3)
         clean = {k: v for k, v in cand.items() if k != '_logit'}
         clean['probability'] = prob
         clean['confidence'] = conf
