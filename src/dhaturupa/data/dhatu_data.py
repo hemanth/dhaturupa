@@ -91,6 +91,8 @@ DHATU_DATA: dict[str, dict] = {
     'bhāsṛ': {'gana': 1, 'pada': 'P', 'meaning': 'dīptau', 'root_vowel': 'ṛ'},
     'bhāṣ': {'gana': 1, 'pada': 'P', 'meaning': 'vyaktāyāṃ vāci', 'root_vowel': 'ā'},
     'bhū': {'gana': 1, 'pada': 'P', 'meaning': 'to be, to become', 'root_vowel': 'ū'},
+    'sev': {'gana': 1, 'pada': 'A', 'meaning': 'to serve, to attend, to resort to', 'root_vowel': 'e'},
+    'ślāgh': {'gana': 1, 'pada': 'A', 'meaning': 'to praise, to commend, to boast', 'root_vowel': 'ā'},
     'bhūṣ': {'gana': 1, 'pada': 'P', 'meaning': 'alaṅkāre', 'root_vowel': 'ū'},
     'bhṛ': {'gana': 1, 'pada': 'U', 'meaning': 'bharaṇe', 'root_vowel': 'ṛ'},
     'bhṛj': {'gana': 1, 'pada': 'A', 'meaning': 'bharjane', 'root_vowel': 'ṛ'},

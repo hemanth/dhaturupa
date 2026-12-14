@@ -651,6 +651,11 @@ SPECIAL_LIT_TABLES: dict[str, dict[str, list[list[str]]]] = {
             ['jaghantha', 'jaghnathuḥ', 'jaghna'],
             ['jaghāna', 'jaghniva', 'jaghnima'],
         ],
+        'ātmanepada': [
+            ['jaghne', 'jaghnāte', 'jaghnire'],
+            ['jaghniṣe', 'jaghnāthe', 'jaghniḍhve'],
+            ['jaghne', 'jaghnivahe', 'jaghnimahe'],
+        ],
     },
     'jan': {
         'ātmanepada': [

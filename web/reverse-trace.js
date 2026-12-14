@@ -575,6 +575,57 @@ export class ReverseDhatuTracer {
     return out;
   }
 
+  _futureSetLutLookup(rem, form, upaIast, upaDeva, upaSense) {
+    const sufs = [
+      ['iṣyāmahe', 'lṛṭ', 'ātmanepada', 'uttama', 'bahuvacana'],
+      ['iṣyāvahe', 'lṛṭ', 'ātmanepada', 'uttama', 'dvivacana'],
+      ['iṣyante', 'lṛṭ', 'ātmanepada', 'prathama', 'bahuvacana'],
+      ['iṣyanti', 'lṛṭ', 'parasmaipada', 'prathama', 'bahuvacana'],
+      ['iṣyate', 'lṛṭ', 'ātmanepada', 'prathama', 'ekavacana'],
+      ['iṣyati', 'lṛṭ', 'parasmaipada', 'prathama', 'ekavacana'],
+      ['iṣyasi', 'lṛṭ', 'parasmaipada', 'madhyama', 'ekavacana'],
+      ['iṣyase', 'lṛṭ', 'ātmanepada', 'madhyama', 'ekavacana'],
+      ['iṣyāmi', 'lṛṭ', 'parasmaipada', 'uttama', 'ekavacana'],
+      ['iṣye', 'lṛṭ', 'ātmanepada', 'uttama', 'ekavacana'],
+      ['itāsmi', 'luṭ', 'parasmaipada', 'uttama', 'ekavacana'],
+      ['itāraḥ', 'luṭ', 'parasmaipada', 'prathama', 'bahuvacana'],
+      ['itāsi', 'luṭ', 'parasmaipada', 'madhyama', 'ekavacana'],
+      ['itāse', 'luṭ', 'ātmanepada', 'madhyama', 'ekavacana'],
+      ['itā', 'luṭ', 'parasmaipada', 'prathama', 'ekavacana'],
+      ['ṭāsi', 'luṭ', 'parasmaipada', 'madhyama', 'ekavacana'],
+      ['ṭāse', 'luṭ', 'ātmanepada', 'madhyama', 'ekavacana'],
+      ['ṭā', 'luṭ', 'parasmaipada', 'prathama', 'ekavacana'],
+    ];
+    const irreg = {
+      'draṣ': 'dṛś', 'sraṣ': 'sṛj', 'yaṣ': 'yaj', 'bhet': 'bhid',
+      'chet': 'chid', 'rot': 'rudh', 'gan': 'gam', 'kar': 'kṛ',
+    };
+    const out = [];
+    for (const [suf, lakara, pada, purusha, vacana] of sufs) {
+      if (!rem.endsWith(suf) || rem.length <= suf.length + 1) continue;
+      const core = rem.slice(0, -suf.length);
+      const matched = [];
+      if (irreg[core] && this.byRoot.get(irreg[core])) matched.push(this.byRoot.get(irreg[core]));
+      for (const st of this._reverseGradationRoots(core)) {
+        if (!matched.includes(st)) matched.push(st);
+      }
+      if (matched.length === 0) continue;
+      for (const st of matched) {
+        const shifted = upaIast ? UPASARGA_SHIFTS[`${upaIast}:${st.dhatu}`] || null : null;
+        const morphScore = (!upaIast ? 0.97 : (shifted ? 0.96 : 0.93)) + (st.dhatu === core ? 0.015 : 0);
+        out.push({
+          ...st, pada, lakara, purusha, vacana,
+          formIast: rem, formDeva: form, baseDeva: st.dhatuDeva, suffixDeva: suf,
+          upasarga: upaIast, upasargaDeva: upaDeva, upasargaSense: upaSense,
+          effectiveMeaning: shifted || st.meaning, idiomaticShift: Boolean(shifted),
+          matchType: 'future_set_lut', morphScore,
+        });
+      }
+      if (out.length > 0) break;
+    }
+    return out;
+  }
+
   trace(form, context = '', topK = 5) {
     const norm = normalizeForm(form);
     if (!norm) return [];
@@ -646,6 +697,19 @@ export class ReverseDhatuTracer {
       }
     }
 
+    // 1e. Seṭ lṛṭ (-iṣyati/-iṣye) & luṭ periphrastic future (-itāse/-ṭāsi)
+    if (raw.length === 0) {
+      for (const [upaIast, upaDeva, upaSense, rem] of splits) {
+        const hits = this._futureSetLutLookup(rem, form, upaIast, upaDeva, upaSense);
+        for (const h of hits) {
+          const dk = `${h.dhatuId}|${upaIast || ''}|${h.lakara}|${h.purusha}|${h.vacana}`;
+          if (seen.has(dk)) continue;
+          seen.add(dk);
+          raw.push(h);
+        }
+      }
+    }
+
     // 2. Pāṇinian suffix/stem fallback if no exact hit
     if (raw.length === 0) {
       for (const [upaIast, upaDeva, upaSense, rem] of splits) {
@@ -706,7 +770,9 @@ export class ReverseDhatuTracer {
                 ? `Karmaṇi passive (yak: √${c.dhatu} + ya)`
                 : c.matchType === 'aorist_lun'
                   ? `Pāṇinian luṅ (${c.aoristKind || 'aorist'})`
-                  : 'Pāṇinian stem/suffix match',
+                  : c.matchType === 'future_set_lut'
+                    ? `Pāṇinian ${c.lakara} (seṭ/luṭ future)`
+                    : 'Pāṇinian stem/suffix match',
       ];
 
       if (ctxTokens.size > 0) {
@@ -749,7 +815,7 @@ export class ReverseDhatuTracer {
       const prob = Number((exps[idx] / sumExp).toFixed(4));
       const tierScale = c.matchType.startsWith('exact')
         ? 0.98
-        : (['periphrastic_lit', 'passive_yak', 'aorist_lun'].includes(c.matchType) ? 0.96 : 0.78);
+        : (['periphrastic_lit', 'passive_yak', 'aorist_lun', 'future_set_lut'].includes(c.matchType) ? 0.96 : 0.78);
       const conf = Number(Math.min(0.99, prob * tierScale).toFixed(3));
       const { _logit, ...clean } = c;
       return { ...clean, probability: prob, confidence: conf };

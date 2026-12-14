@@ -255,7 +255,10 @@ def _build_index() -> dict[str, list[dict]]:
             padas.append('ātmanepada')
 
         for lakara in TIN_PRATYAYA:
-            for pada in padas:
+            lakara_padas = list(padas)
+            if lakara == 'liṭ' and 'ātmanepada' not in lakara_padas and 'ātmanepada' in SPECIAL_LIT_TABLES.get(dhatu_root, {}):
+                lakara_padas.append('ātmanepada')
+            for pada in lakara_padas:
                 result = conjugate(dhatu_root, lakara=lakara, pada=pada)
                 if result is None:
                     continue
@@ -773,10 +776,10 @@ def _aorist_lun_lookup(
     """Analyze Sanskrit aorist (luṅ): canonical forms, ciṇ passive aorist, and s/iṣ-aorist."""
     candidates: list[dict[str, Any]] = []
 
-    def _emit(root: str, pada: str, purusha: str, vacana: str, subkind: str, voice: str = 'kartari') -> None:
+    def _emit(root: str, pada: str, purusha: str, vacana: str, subkind: str, voice: str = 'kartari', exact_bonus: float = 0.0) -> None:
         info = DHATU_DATA[root]
         shifted = UPASARGA_MEANING_SHIFTS.get((upa_iast, root)) if upa_iast else None
-        base_score = 0.97 if upa_iast is None else (0.96 if shifted else 0.93)
+        base_score = (0.97 if upa_iast is None else (0.96 if shifted else 0.93)) + exact_bonus
         candidates.append({
             'dhatu': root,
             'dhatu_deva': iast_to_devanagari(root),
@@ -819,8 +822,8 @@ def _aorist_lun_lookup(
     # e.g. abodhi -> budh, astāri -> stṛ/stṝ, akāri -> kṛ, adāyi -> dā
     if iast_remainder.startswith('a') and unaug.endswith('i') and len(unaug) >= 3:
         core = unaug[:-1]
-        for root in _reverse_gradation_roots(core):
-            _emit(root, 'ātmanepada', 'prathama', 'ekavacana', 'ciṇ passive aorist', voice='karmaṇi')
+        for idx_r, root in enumerate(_reverse_gradation_roots(core)):
+            _emit(root, 'ātmanepada', 'prathama', 'ekavacana', 'ciṇ passive aorist', voice='karmaṇi', exact_bonus=(0.015 if root == core else 0.0))
         if candidates:
             return candidates
 
@@ -831,10 +834,125 @@ def _aorist_lun_lookup(
         core = unaug[:-len(suf)]
         roots = _reverse_gradation_roots(core)
         for root in roots:
-            _emit(root, pada, purusha, vacana, 'sigmatic aorist')
+            _emit(root, pada, purusha, vacana, 'sigmatic aorist', exact_bonus=(0.015 if root == core else 0.0))
         if candidates:
             return candidates
 
+    return candidates
+
+
+# ── Seṭ/Aniṭ Future (lṛṭ: -iṣyati/-iṣye) & Periphrastic Future (luṭ: -itā/-itāse/-ṭāsi) ──
+_FUTURE_SET_SUFFIXES: tuple[tuple[str, str, str, str, str], ...] = (
+    # (suffix, lakara, pada, purusha, vacana)
+    ('iṣyāmahe', 'lṛṭ', 'ātmanepada', 'uttama', 'bahuvacana'),
+    ('iṣyāvahe', 'lṛṭ', 'ātmanepada', 'uttama', 'dvivacana'),
+    ('iṣyadhve', 'lṛṭ', 'ātmanepada', 'madhyama', 'bahuvacana'),
+    ('iṣyante', 'lṛṭ', 'ātmanepada', 'prathama', 'bahuvacana'),
+    ('iṣyanti', 'lṛṭ', 'parasmaipada', 'prathama', 'bahuvacana'),
+    ('iṣyāmaḥ', 'lṛṭ', 'parasmaipada', 'uttama', 'bahuvacana'),
+    ('iṣyāvaḥ', 'lṛṭ', 'parasmaipada', 'uttama', 'dvivacana'),
+    ('iṣyathaḥ', 'lṛṭ', 'parasmaipada', 'madhyama', 'dvivacana'),
+    ('iṣyethe', 'lṛṭ', 'ātmanepada', 'madhyama', 'dvivacana'),
+    ('iṣyate', 'lṛṭ', 'ātmanepada', 'prathama', 'ekavacana'),
+    ('iṣyati', 'lṛṭ', 'parasmaipada', 'prathama', 'ekavacana'),
+    ('iṣyataḥ', 'lṛṭ', 'parasmaipada', 'prathama', 'dvivacana'),
+    ('iṣyasi', 'lṛṭ', 'parasmaipada', 'madhyama', 'ekavacana'),
+    ('iṣyase', 'lṛṭ', 'ātmanepada', 'madhyama', 'ekavacana'),
+    ('iṣyatha', 'lṛṭ', 'parasmaipada', 'madhyama', 'bahuvacana'),
+    ('iṣyete', 'lṛṭ', 'ātmanepada', 'prathama', 'dvivacana'),
+    ('iṣyāmi', 'lṛṭ', 'parasmaipada', 'uttama', 'ekavacana'),
+    ('iṣye', 'lṛṭ', 'ātmanepada', 'uttama', 'ekavacana'),
+    # luṭ (periphrastic future: seṭ -itā* & aniṭ -tā*/-ṭā*)
+    ('itāsmahe', 'luṭ', 'ātmanepada', 'uttama', 'bahuvacana'),
+    ('itāsvahe', 'luṭ', 'ātmanepada', 'uttama', 'dvivacana'),
+    ('itāsāthe', 'luṭ', 'ātmanepada', 'madhyama', 'dvivacana'),
+    ('itādhve', 'luṭ', 'ātmanepada', 'madhyama', 'bahuvacana'),
+    ('itāsmaḥ', 'luṭ', 'parasmaipada', 'uttama', 'bahuvacana'),
+    ('itāsvaḥ', 'luṭ', 'parasmaipada', 'uttama', 'dvivacana'),
+    ('itāsthaḥ', 'luṭ', 'parasmaipada', 'madhyama', 'dvivacana'),
+    ('itāstha', 'luṭ', 'parasmaipada', 'madhyama', 'bahuvacana'),
+    ('itāsmi', 'luṭ', 'parasmaipada', 'uttama', 'ekavacana'),
+    ('itārau', 'luṭ', 'parasmaipada', 'prathama', 'dvivacana'),
+    ('itāraḥ', 'luṭ', 'parasmaipada', 'prathama', 'bahuvacana'),
+    ('itāsi', 'luṭ', 'parasmaipada', 'madhyama', 'ekavacana'),
+    ('itāse', 'luṭ', 'ātmanepada', 'madhyama', 'ekavacana'),
+    ('itāhe', 'luṭ', 'ātmanepada', 'uttama', 'ekavacana'),
+    ('itā', 'luṭ', 'parasmaipada', 'prathama', 'ekavacana'),
+    ('ṭāsmi', 'luṭ', 'parasmaipada', 'uttama', 'ekavacana'),
+    ('ṭārau', 'luṭ', 'parasmaipada', 'prathama', 'dvivacana'),
+    ('ṭāraḥ', 'luṭ', 'parasmaipada', 'prathama', 'bahuvacana'),
+    ('ṭāsi', 'luṭ', 'parasmaipada', 'madhyama', 'ekavacana'),
+    ('ṭāse', 'luṭ', 'ātmanepada', 'madhyama', 'ekavacana'),
+    ('ṭā', 'luṭ', 'parasmaipada', 'prathama', 'ekavacana'),
+)
+
+_LUT_IRREG_STEMS: dict[str, str] = {
+    'draṣ': 'dṛś',
+    'sraṣ': 'sṛj',
+    'yaṣ': 'yaj',
+    'praṣ': 'prach',
+    'bhaṅk': 'bhañj',
+    'yok': 'yuj',
+    'bhok': 'bhuj',
+    'bhet': 'bhid',
+    'chet': 'chid',
+    'rot': 'rudh',
+    'gan': 'gam',
+    'han': 'han',
+    'kar': 'kṛ',
+}
+
+
+def _future_set_lut_lookup(
+    iast_remainder: str,
+    upa_iast: str | None,
+    upa_deva: str | None,
+    upa_sense: str,
+) -> list[dict[str, Any]]:
+    """Analyze seṭ lṛṭ (-iṣyati/-iṣye) and luṭ periphrastic future (-itāse/-ṭāsi)."""
+    candidates: list[dict[str, Any]] = []
+    for suf, lakara, pada, purusha, vacana in _FUTURE_SET_SUFFIXES:
+        if not iast_remainder.endswith(suf) or len(iast_remainder) <= len(suf) + 1:
+            continue
+        core = iast_remainder[:-len(suf)]
+        roots: list[str] = []
+        if core in _LUT_IRREG_STEMS and _LUT_IRREG_STEMS[core] in DHATU_DATA:
+            roots.append(_LUT_IRREG_STEMS[core])
+        for r in _reverse_gradation_roots(core):
+            if r not in roots:
+                roots.append(r)
+        if not roots:
+            continue
+
+        for root in roots:
+            info = DHATU_DATA[root]
+            shifted = UPASARGA_MEANING_SHIFTS.get((upa_iast, root)) if upa_iast else None
+            exact_bonus = 0.015 if root == core else 0.0
+            base_score = (0.97 if upa_iast is None else (0.96 if shifted else 0.93)) + exact_bonus
+            candidates.append({
+                'dhatu': root,
+                'dhatu_deva': iast_to_devanagari(root),
+                'gana': info['gana'],
+                'gana_name': GANA_NAMES.get(info['gana'], ''),
+                'meaning': info['meaning'],
+                'effective_meaning': shifted or info['meaning'],
+                'idiomatic_shift': bool(shifted),
+                'upasarga': upa_iast,
+                'upasarga_deva': upa_deva,
+                'upasarga_sense': upa_sense,
+                'lakara': lakara,
+                'pada': pada,
+                'purusha': purusha,
+                'vacana': vacana,
+                'form': iast_remainder,
+                'form_deva': iast_to_devanagari(iast_remainder),
+                'stem': core,
+                'suffix': suf,
+                'match_type': 'future_set_lut',
+                'morph_score': base_score,
+            })
+        if candidates:
+            break
     return candidates
 
 
@@ -946,7 +1064,9 @@ def trace(
 
             shifted = UPASARGA_MEANING_SHIFTS.get((upa_iast, h['dhatu'])) if upa_iast else None
             # Exact bare match starts at 1.0; exact upasarga+root match starts at 0.96 (0.99 if idiomatic)
-            base_score = 1.0 if upa_iast is None else (0.99 if shifted else 0.94)
+            # Slight tie-break (+0.01) for curated core roots (e.g. chid over rare ched)
+            core_bonus = 0.01 if h['dhatu'] in SPECIAL_STEMS else 0.0
+            base_score = (1.0 if upa_iast is None else (0.99 if shifted else 0.94)) + core_bonus
             raw_candidates.append({
                 **h,
                 'input_form': norm,
@@ -996,6 +1116,18 @@ def trace(
                 cand['input_form_deva'] = iast_to_devanagari(norm)
                 raw_candidates.append(cand)
 
+    # 1e. Seṭ lṛṭ (-iṣyati/-iṣye) & luṭ periphrastic future (-itāse/-ṭāsi)
+    if not raw_candidates:
+        for upa_iast, upa_deva, upa_sense, rem in splits:
+            for cand in _future_set_lut_lookup(rem, upa_iast, upa_deva, upa_sense):
+                dedup_key = (cand['dhatu'], upa_iast, cand['lakara'], cand['pada'], cand['purusha'], cand['vacana'])
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                cand['input_form'] = norm
+                cand['input_form_deva'] = iast_to_devanagari(norm)
+                raw_candidates.append(cand)
+
     # 2. Reverse Pāṇinian morphological fallback if no exact index matches
     if not raw_candidates:
         for upa_iast, upa_deva, upa_sense, rem in splits:
@@ -1026,6 +1158,8 @@ def trace(
             primary_reason = f"karmaṇi passive (yak: √{cand['dhatu']} + ya)"
         elif cand['match_type'] == 'aorist_lun':
             primary_reason = f"Pāṇinian luṅ ({cand.get('aorist_kind', 'aorist')})"
+        elif cand['match_type'] == 'future_set_lut':
+            primary_reason = f"Pāṇinian {cand['lakara']} (seṭ/luṭ future)"
         else:
             primary_reason = 'Pāṇinian suffix/stem match'
         reasons = [primary_reason]
@@ -1054,7 +1188,7 @@ def trace(
         # Calibrated confidence reflects both posterior share and morphological fidelity
         tier_scale = (
             0.98 if cand['match_type'].startswith('exact')
-            else (0.96 if cand['match_type'] in ('periphrastic_lit', 'passive_yak', 'aorist_lun') else 0.78)
+            else (0.96 if cand['match_type'] in ('periphrastic_lit', 'passive_yak', 'aorist_lun', 'future_set_lut') else 0.78)
         )
         conf = round(min(0.99, prob * tier_scale), 3)
         clean = {k: v for k, v in cand.items() if k != '_logit'}
