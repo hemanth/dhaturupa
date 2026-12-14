@@ -258,11 +258,21 @@ function peelUpasargas(iastForm) {
     if (u.endsWith('a') && iastForm.startsWith(`${u.slice(0, -1)}ā`)) {
       add(u, ud, us, `a${iastForm.slice(u.length)}`);
     }
-    if (u === 'vi' && iastForm.startsWith('vy') && iastForm.length >= 5) {
-      add(u, ud, us, iastForm.slice(2));
+    // yaṇ-sandhi for i-final upasargas: ni+a->nya, vi+a->vya, adhi+a->adhya, prati+a->pratya, abhi+a->abhya, pari+a->parya, ati+a->atya, api+a->apya
+    if (u.endsWith('i')) {
+      const yp = `${u.slice(0, -1)}y`;
+      if (iastForm.startsWith(yp) && iastForm.length - yp.length >= 3) {
+        const rem = iastForm.slice(yp.length);
+        if ('aāuūṛeo'.includes(rem[0])) add(u, ud, us, rem);
+      }
     }
-    if (u === 'anu' && iastForm.startsWith('anv') && iastForm.length >= 6) {
-      add(u, ud, us, iastForm.slice(3));
+    // yaṇ-sandhi for u-final upasargas: anu+a->anva, su+a->sva
+    if (u.endsWith('u')) {
+      const vp = `${u.slice(0, -1)}v`;
+      if (iastForm.startsWith(vp) && iastForm.length - vp.length >= 3) {
+        const rem = iastForm.slice(vp.length);
+        if ('aāiīṛeo'.includes(rem[0])) add(u, ud, us, rem);
+      }
     }
   }
   return splits;
@@ -413,6 +423,158 @@ export class ReverseDhatuTracer {
     return out;
   }
 
+  _passiveYakLookup(rem, form, upaIast, upaDeva, upaSense) {
+    const yakSuffixes = [
+      ['yāmahe', 'laṭ', 'uttama', 'bahuvacana'], ['yāvahe', 'laṭ', 'uttama', 'dvivacana'],
+      ['yāmahi', 'laṅ', 'uttama', 'bahuvacana'], ['yāvahi', 'laṅ', 'uttama', 'dvivacana'],
+      ['yantām', 'loṭ', 'prathama', 'bahuvacana'], ['yadhvam', 'laṅ', 'madhyama', 'bahuvacana'],
+      ['yadhve', 'laṭ', 'madhyama', 'bahuvacana'], ['yante', 'laṭ', 'prathama', 'bahuvacana'],
+      ['yanta', 'laṅ', 'prathama', 'bahuvacana'], ['yatām', 'loṭ', 'prathama', 'ekavacana'],
+      ['yetām', 'laṅ', 'prathama', 'dvivacana'], ['yathāḥ', 'laṅ', 'madhyama', 'ekavacana'],
+      ['yethām', 'laṅ', 'madhyama', 'dvivacana'], ['yethe', 'laṭ', 'madhyama', 'dvivacana'],
+      ['yeran', 'vidhiliṅ', 'prathama', 'bahuvacana'], ['yate', 'laṭ', 'prathama', 'ekavacana'],
+      ['yete', 'laṭ', 'prathama', 'dvivacana'], ['yase', 'laṭ', 'madhyama', 'ekavacana'],
+      ['yata', 'laṅ', 'prathama', 'ekavacana'], ['yeta', 'vidhiliṅ', 'prathama', 'ekavacana'],
+      ['ye', 'laṭ', 'uttama', 'ekavacana'],
+    ];
+    const yakMap = {
+      'hū': ['hu', 'hve'], 'śrū': ['śru'], 'bhū': ['bhū'], 'stū': ['stu'],
+      'jī': ['ji'], 'nī': ['nī'], 'bhī': ['bhī'], 'krī': ['krī'],
+      'dī': ['dā'], 'dhī': ['dhā'], 'sthī': ['sthā'], 'pī': ['pā'], 'hī': ['hā'], 'mī': ['mā'],
+      'kri': ['kṛ'], 'hri': ['hṛ'], 'smri': ['smṛ'], 'stīr': ['stṝ', 'stṛ'],
+      'uc': ['vac'], 'gṛh': ['grah'], 'badh': ['bandh'], 'jñā': ['jñā'],
+    };
+    const out = [];
+    for (const [suf, lakara, purusha, vacana] of yakSuffixes) {
+      if (!rem.endsWith(suf) || rem.length <= suf.length + 1) continue;
+      let stem = rem.slice(0, -suf.length);
+      if (lakara === 'laṅ') {
+        if (!stem.startsWith('a') || stem.length < 3) continue;
+        stem = stem.slice(1);
+      }
+      const matched = [];
+      const seenR = new Set();
+      const addR = (r) => {
+        const entry = this.byRoot.get(r);
+        if (entry && !seenR.has(r)) { seenR.add(r); matched.push(entry); }
+      };
+      for (const r of (yakMap[stem] || [])) addR(r);
+      addR(stem);
+      if (matched.length === 0 && stem.length >= 2) {
+        if (stem.endsWith('ū')) addR(`${stem.slice(0, -1)}u`);
+        else if (stem.endsWith('ī')) addR(`${stem.slice(0, -1)}i`);
+        else if (stem.endsWith('ri')) addR(`${stem.slice(0, -2)}ṛ`);
+      }
+      if (matched.length === 0) continue;
+      matched.forEach((st, idx) => {
+        const shifted = upaIast ? UPASARGA_SHIFTS[`${upaIast}:${st.dhatu}`] || null : null;
+        const canonBonus = (idx === 0 && Object.prototype.hasOwnProperty.call(yakMap, stem)) ? 0.015 : 0;
+        const morphScore = (!upaIast ? 0.97 : (shifted ? 0.96 : 0.93)) + canonBonus;
+        out.push({
+          ...st, pada: 'ātmanepada', voice: 'karmaṇi', lakara, purusha, vacana,
+          formIast: rem, formDeva: form, baseDeva: st.dhatuDeva, suffixDeva: suf,
+          upasarga: upaIast, upasargaDeva: upaDeva, upasargaSense: upaSense,
+          effectiveMeaning: shifted || st.meaning, idiomaticShift: Boolean(shifted),
+          matchType: 'passive_yak', morphScore,
+        });
+      });
+      if (out.length > 0) break;
+    }
+    return out;
+  }
+
+  _reverseGradationRoots(core) {
+    const out = [];
+    const seen = new Set();
+    const add = (r) => {
+      const entry = this.byRoot.get(r);
+      if (entry && !seen.has(r)) { seen.add(r); out.push(entry); }
+    };
+    add(core);
+    if (core.endsWith('āy') && core.length >= 3) add(core.slice(0, -1));
+    const reps = [
+      ['ār', 'ṛ'], ['ār', 'ṝ'], ['ar', 'ṛ'],
+      ['āv', 'ū'], ['āv', 'u'], ['āy', 'ī'], ['āy', 'i'],
+      ['au', 'u'], ['au', 'ū'], ['ai', 'i'], ['ai', 'ī'],
+      ['o', 'u'], ['o', 'ū'], ['e', 'i'], ['e', 'ī'], ['ā', 'a'],
+    ];
+    for (const [src, dst] of reps) {
+      const idx = core.indexOf(src);
+      if (idx !== -1) add(core.slice(0, idx) + dst + core.slice(idx + src.length));
+    }
+    return out;
+  }
+
+  _aoristLunLookup(rem, form, upaIast, upaDeva, upaSense) {
+    const canonical = {
+      'abhūt': ['bhū', 'parasmaipada', 'prathama', 'ekavacana'],
+      'abhūvan': ['bhū', 'parasmaipada', 'prathama', 'bahuvacana'],
+      'adāt': ['dā', 'parasmaipada', 'prathama', 'ekavacana'],
+      'adhāt': ['dhā', 'parasmaipada', 'prathama', 'ekavacana'],
+      'asthāt': ['sthā', 'parasmaipada', 'prathama', 'ekavacana'],
+      'apāt': ['pā', 'parasmaipada', 'prathama', 'ekavacana'],
+      'agāt': ['gam', 'parasmaipada', 'prathama', 'ekavacana'],
+      'agamat': ['gam', 'parasmaipada', 'prathama', 'ekavacana'],
+      'avocat': ['vac', 'parasmaipada', 'prathama', 'ekavacana'],
+      'adrākṣīt': ['dṛś', 'parasmaipada', 'prathama', 'ekavacana'],
+      'alabdha': ['labh', 'ātmanepada', 'prathama', 'ekavacana'],
+      'akārṣīt': ['kṛ', 'parasmaipada', 'prathama', 'ekavacana'],
+      'anaiṣīt': ['nī', 'parasmaipada', 'prathama', 'ekavacana'],
+      'aśrauṣīt': ['śru', 'parasmaipada', 'prathama', 'ekavacana'],
+      'ajaiṣīt': ['ji', 'parasmaipada', 'prathama', 'ekavacana'],
+      'ajeṣṭa': ['ji', 'ātmanepada', 'prathama', 'ekavacana'],
+      'ajeṣṭi': ['ji', 'ātmanepada', 'prathama', 'ekavacana'],
+      'arautsīt': ['rudh', 'parasmaipada', 'prathama', 'ekavacana'],
+      'abhaitsīt': ['bhid', 'parasmaipada', 'prathama', 'ekavacana'],
+      'acchaitsīt': ['chid', 'parasmaipada', 'prathama', 'ekavacana'],
+    };
+    const out = [];
+    const emit = (st, pada, purusha, vacana, subkind, voice = 'kartari') => {
+      const shifted = upaIast ? UPASARGA_SHIFTS[`${upaIast}:${st.dhatu}`] || null : null;
+      const morphScore = !upaIast ? 0.97 : (shifted ? 0.96 : 0.93);
+      out.push({
+        ...st, pada, voice, lakara: 'luṅ', purusha, vacana,
+        formIast: rem, formDeva: form, baseDeva: st.dhatuDeva, suffixDeva: subkind,
+        aoristKind: subkind, upasarga: upaIast, upasargaDeva: upaDeva, upasargaSense: upaSense,
+        effectiveMeaning: shifted || st.meaning, idiomaticShift: Boolean(shifted),
+        matchType: 'aorist_lun', morphScore,
+      });
+    };
+
+    if (canonical[rem]) {
+      const [root, pada, purusha, vacana] = canonical[rem];
+      const st = this.byRoot.get(root);
+      if (st) { emit(st, pada, purusha, vacana, 'aorist'); return out; }
+    }
+    if ((!rem.startsWith('a') && !rem.startsWith('ā')) || rem.length < 4) return out;
+    const unaug = rem.slice(1);
+
+    // ciṇ passive aorist (a- + vṛddhi/guṇa + -i): abodhi -> budh, astāri -> stṛ/stṝ
+    if (rem.startsWith('a') && unaug.endsWith('i') && unaug.length >= 3) {
+      const core = unaug.slice(0, -1);
+      for (const st of this._reverseGradationRoots(core)) {
+        emit(st, 'ātmanepada', 'prathama', 'ekavacana', 'ciṇ passive aorist', 'karmaṇi');
+      }
+      if (out.length > 0) return out;
+    }
+
+    const sigSufs = [
+      ['iṣīt', 'parasmaipada', 'prathama', 'ekavacana'], ['iṣṭa', 'ātmanepada', 'prathama', 'ekavacana'],
+      ['ṣīt', 'parasmaipada', 'prathama', 'ekavacana'], ['sīt', 'parasmaipada', 'prathama', 'ekavacana'],
+      ['ṣṭa', 'ātmanepada', 'prathama', 'ekavacana'], ['ṣṭi', 'ātmanepada', 'prathama', 'ekavacana'],
+      ['sta', 'ātmanepada', 'prathama', 'ekavacana'], ['īt', 'parasmaipada', 'prathama', 'ekavacana'],
+    ];
+    for (const [suf, pada, purusha, vacana] of sigSufs) {
+      if (!unaug.endsWith(suf) || unaug.length <= suf.length) continue;
+      const core = unaug.slice(0, -suf.length);
+      for (const st of this._reverseGradationRoots(core)) {
+        emit(st, pada, purusha, vacana, 'sigmatic aorist');
+      }
+      if (out.length > 0) return out;
+    }
+    return out;
+  }
+
   trace(form, context = '', topK = 5) {
     const norm = normalizeForm(form);
     if (!norm) return [];
@@ -449,6 +611,32 @@ export class ReverseDhatuTracer {
     if (raw.length === 0) {
       for (const [upaIast, upaDeva, upaSense, rem] of splits) {
         const hits = this._periphrasticLitLookup(rem, form, upaIast, upaDeva, upaSense);
+        for (const h of hits) {
+          const dk = `${h.dhatuId}|${upaIast || ''}|${h.lakara}|${h.purusha}|${h.vacana}`;
+          if (seen.has(dk)) continue;
+          seen.add(dk);
+          raw.push(h);
+        }
+      }
+    }
+
+    // 1c. Karmaṇi passive (yak: -yate, -yata, -yatām, -yeta — e.g. hūyate -> hu, kriyate -> kṛ)
+    if (raw.length === 0) {
+      for (const [upaIast, upaDeva, upaSense, rem] of splits) {
+        const hits = this._passiveYakLookup(rem, form, upaIast, upaDeva, upaSense);
+        for (const h of hits) {
+          const dk = `${h.dhatuId}|${upaIast || ''}|${h.lakara}|${h.purusha}|${h.vacana}`;
+          if (seen.has(dk)) continue;
+          seen.add(dk);
+          raw.push(h);
+        }
+      }
+    }
+
+    // 1d. Aorist (luṅ: ciṇ passive aorist, sigmatic s/iṣ-aorist, canonical root/a-aorists)
+    if (raw.length === 0) {
+      for (const [upaIast, upaDeva, upaSense, rem] of splits) {
+        const hits = this._aoristLunLookup(rem, form, upaIast, upaDeva, upaSense);
         for (const h of hits) {
           const dk = `${h.dhatuId}|${upaIast || ''}|${h.lakara}|${h.purusha}|${h.vacana}`;
           if (seen.has(dk)) continue;
@@ -514,7 +702,11 @@ export class ReverseDhatuTracer {
             ? 'Exact conjugation match'
             : c.matchType === 'periphrastic_lit'
               ? `Periphrastic perfect (${c.isCausative ? 'ṇic + ' : ''}ām + √${c.auxiliary || 'bhū'} liṭ)`
-              : 'Pāṇinian stem/suffix match',
+              : c.matchType === 'passive_yak'
+                ? `Karmaṇi passive (yak: √${c.dhatu} + ya)`
+                : c.matchType === 'aorist_lun'
+                  ? `Pāṇinian luṅ (${c.aoristKind || 'aorist'})`
+                  : 'Pāṇinian stem/suffix match',
       ];
 
       if (ctxTokens.size > 0) {
@@ -555,7 +747,9 @@ export class ReverseDhatuTracer {
 
     return top.map((c, idx) => {
       const prob = Number((exps[idx] / sumExp).toFixed(4));
-      const tierScale = c.matchType.startsWith('exact') ? 0.98 : (c.matchType === 'periphrastic_lit' ? 0.96 : 0.78);
+      const tierScale = c.matchType.startsWith('exact')
+        ? 0.98
+        : (['periphrastic_lit', 'passive_yak', 'aorist_lun'].includes(c.matchType) ? 0.96 : 0.78);
       const conf = Number(Math.min(0.99, prob * tierScale).toFixed(3));
       const { _logit, ...clean } = c;
       return { ...clean, probability: prob, confidence: conf };

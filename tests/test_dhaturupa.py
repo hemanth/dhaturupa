@@ -634,3 +634,39 @@ class TestReverseTrace:
         res_caus = trace("कारयाञ्चकार")
         assert res_caus[0]["dhatu"] == "kṛ"
         assert res_caus[0]["is_causative"] is True
+
+    def test_trace_bhattikavya_passive_yak_and_aorist_lun(self):
+        from dhaturupa import trace
+        # Karmaṇi passive (yak) — including हूयते -> hu (not pūj)
+        for form, expected_root in [
+            ("हूयते", "hu"),
+            ("क्रियते", "kṛ"),
+            ("दीयते", "dā"),
+            ("उच्यते", "vac"),
+            ("श्रूयते", "śru"),
+            ("दृश्यते", "dṛś"),
+            ("गम्यते", "gam"),
+        ]:
+            res = trace(form)
+            assert len(res) >= 1, f"no trace for {form}"
+            assert res[0]["dhatu"] == expected_root, f"{form}: expected {expected_root}, got {res[0]['dhatu']}"
+            assert res[0]["match_type"] == "passive_yak"
+
+        # Bhaṭṭikāvya luṅ aorists (ciṇ passive aorist, sigmatic, root/a-aorist) + yaṇ-sandhi upasargas
+        for form, expected_upa, expected_root in [
+            ("प्राबोधि", "pra", "budh"),
+            ("न्यस्तारि", "ni", "stṛ"),
+            ("व्यजेष्टि", "vi", "ji"),
+            ("अकार्षीत्", None, "kṛ"),
+            ("अभूत्", None, "bhū"),
+            ("अवोचत्", None, "vac"),
+            ("अदात्", None, "dā"),
+            ("अस्थात्", None, "sthā"),
+            ("अगात्", None, "gam"),
+            ("अद्राक्षीत्", None, "dṛś"),
+        ]:
+            res = trace(form)
+            assert len(res) >= 1, f"no trace for {form}"
+            assert res[0]["dhatu"] == expected_root, f"{form}: expected {expected_root}, got {res[0]['dhatu']}"
+            assert res[0]["upasarga"] == expected_upa
+            assert res[0]["lakara"] == "luṅ"

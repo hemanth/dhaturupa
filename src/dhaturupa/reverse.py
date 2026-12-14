@@ -208,22 +208,28 @@ def _peel_upasargas(iast_form: str) -> list[tuple[str | None, str | None, str, s
             if (upa_iast, rem) not in seen:
                 seen.add((upa_iast, rem))
                 splits.append((upa_iast, upa_deva, upa_sense, rem))
-        # Handle common vowel sandhi: pra+a -> prā, upa+a -> upā, anu+a -> anva, vi+a -> vya
+        # Handle common vowel sandhi: pra+a -> prā, upa+a -> upā
         if upa_iast.endswith('a') and iast_form.startswith(upa_iast[:-1] + 'ā'):
             rem = 'a' + iast_form[len(upa_iast):]
             if len(rem) >= 3 and (upa_iast, rem) not in seen:
                 seen.add((upa_iast, rem))
                 splits.append((upa_iast, upa_deva, upa_sense, rem))
-        if upa_iast == 'vi' and iast_form.startswith('vy') and len(iast_form) >= 5:
-            rem = iast_form[2:]
-            if (upa_iast, rem) not in seen:
-                seen.add((upa_iast, rem))
-                splits.append((upa_iast, upa_deva, upa_sense, rem))
-        if upa_iast == 'anu' and iast_form.startswith('anv') and len(iast_form) >= 6:
-            rem = iast_form[3:]
-            if (upa_iast, rem) not in seen:
-                seen.add((upa_iast, rem))
-                splits.append((upa_iast, upa_deva, upa_sense, rem))
+        # Handle yaṇ-sandhi for i-final upasargas: ni+a->nya, vi+a->vya, adhi+a->adhya, prati+a->pratya, abhi+a->abhya, pari+a->parya, ati+a->atya, api+a->apya
+        if upa_iast.endswith('i'):
+            yan_prefix = upa_iast[:-1] + 'y'
+            if iast_form.startswith(yan_prefix) and len(iast_form) - len(yan_prefix) >= 3:
+                rem = iast_form[len(yan_prefix):]
+                if rem[0] in 'aāuūṛeo' and (upa_iast, rem) not in seen:
+                    seen.add((upa_iast, rem))
+                    splits.append((upa_iast, upa_deva, upa_sense, rem))
+        # Handle yaṇ-sandhi for u-final upasargas: anu+a->anva, su+a->sva
+        if upa_iast.endswith('u'):
+            van_prefix = upa_iast[:-1] + 'v'
+            if iast_form.startswith(van_prefix) and len(iast_form) - len(van_prefix) >= 3:
+                rem = iast_form[len(van_prefix):]
+                if rem[0] in 'aāiīṛeo' and (upa_iast, rem) not in seen:
+                    seen.add((upa_iast, rem))
+                    splits.append((upa_iast, upa_deva, upa_sense, rem))
 
     return splits
 
@@ -499,6 +505,339 @@ def _periphrastic_lit_lookup(
     return candidates
 
 
+# ── Passive (karmaṇi / yak, Pāṇini 3.1.67) ──────────────────────────────────
+_YAK_SUFFIXES: tuple[tuple[str, str, str, str], ...] = (
+    # (suffix, lakara, purusha, vacana) — ordered longest-first
+    ('yāmahe', 'laṭ', 'uttama', 'bahuvacana'),
+    ('yāvahe', 'laṭ', 'uttama', 'dvivacana'),
+    ('yāmahi', 'laṅ', 'uttama', 'bahuvacana'),
+    ('yāvahi', 'laṅ', 'uttama', 'dvivacana'),
+    ('yeyātām', 'vidhiliṅ', 'prathama', 'dvivacana'),
+    ('yeyāthām', 'vidhiliṅ', 'madhyama', 'dvivacana'),
+    ('yedhvam', 'vidhiliṅ', 'madhyama', 'bahuvacana'),
+    ('yantām', 'loṭ', 'prathama', 'bahuvacana'),
+    ('yadhvam', 'laṅ', 'madhyama', 'bahuvacana'),
+    ('yadhve', 'laṭ', 'madhyama', 'bahuvacana'),
+    ('yante', 'laṭ', 'prathama', 'bahuvacana'),
+    ('yanta', 'laṅ', 'prathama', 'bahuvacana'),
+    ('yatām', 'loṭ', 'prathama', 'ekavacana'),
+    ('yetām', 'laṅ', 'prathama', 'dvivacana'),
+    ('yathāḥ', 'laṅ', 'madhyama', 'ekavacana'),
+    ('yethām', 'laṅ', 'madhyama', 'dvivacana'),
+    ('yethe', 'laṭ', 'madhyama', 'dvivacana'),
+    ('yeran', 'vidhiliṅ', 'prathama', 'bahuvacana'),
+    ('yate', 'laṭ', 'prathama', 'ekavacana'),
+    ('yete', 'laṭ', 'prathama', 'dvivacana'),
+    ('yase', 'laṭ', 'madhyama', 'ekavacana'),
+    ('yata', 'laṅ', 'prathama', 'ekavacana'),
+    ('yeta', 'vidhiliṅ', 'prathama', 'ekavacana'),
+    ('ye', 'laṭ', 'uttama', 'ekavacana'),
+)
+
+# Irregular / sandhi-transformed yak passive stems (Pāṇini 6.4.66, 7.4.25, 7.4.28, 6.1.15, 6.4.24)
+_YAK_STEM_MAP: dict[str, tuple[str, ...]] = {
+    'hū': ('hu', 'hve'),
+    'śrū': ('śru',),
+    'bhū': ('bhū',),
+    'stū': ('stu',),
+    'drū': ('dru',),
+    'plū': ('plu',),
+    'jī': ('ji',),
+    'nī': ('nī',),
+    'cī': ('ci',),
+    'kṣī': ('kṣi',),
+    'bhī': ('bhī',),
+    'krī': ('krī',),
+    'dī': ('dā',),
+    'dhī': ('dhā',),
+    'sthī': ('sthā',),
+    'pī': ('pā',),
+    'gī': ('gai',),
+    'hī': ('hā',),
+    'mī': ('mā',),
+    'kri': ('kṛ',),
+    'mri': ('mṛ',),
+    'hri': ('hṛ',),
+    'bhri': ('bhṛ',),
+    'dhri': ('dhṛ',),
+    'smri': ('smṛ',),
+    'stīr': ('stṝ', 'stṛ'),
+    'tīr': ('tṝ',),
+    'pūr': ('pṝ',),
+    'uc': ('vac',),
+    'up': ('vap',),
+    'ud': ('vad',),
+    'uṣ': ('vas',),
+    'uh': ('vah',),
+    'ij': ('yaj',),
+    'sup': ('svap',),
+    'gṛh': ('grah',),
+    'pṛcch': ('prach',),
+    'vidh': ('vyadh',),
+    'śiṣ': ('śās',),
+    'badh': ('bandh',),
+    'daś': ('daṃś',),
+    'saj': ('sañj',),
+    'bhaj': ('bhañj', 'bhaj'),
+    'raj': ('rañj',),
+    'stabh': ('stambh',),
+    'jñā': ('jñā',),
+}
+
+
+def _passive_yak_lookup(
+    iast_remainder: str,
+    upa_iast: str | None,
+    upa_deva: str | None,
+    upa_sense: str,
+) -> list[dict[str, Any]]:
+    """Analyze Sanskrit karmaṇi (passive) forms built with Pāṇinian ``yak`` (``-yate``, ``-yata``, etc.)."""
+    candidates: list[dict[str, Any]] = []
+    for suf, lakara, purusha, vacana in _YAK_SUFFIXES:
+        if not iast_remainder.endswith(suf) or len(iast_remainder) <= len(suf) + 1:
+            continue
+        stem = iast_remainder[:-len(suf)]
+        if lakara == 'laṅ':
+            if not stem.startswith('a') or len(stem) < 3:
+                continue
+            stem = stem[1:]
+
+        matched_roots: list[str] = []
+        seen_r: set[str] = set()
+
+        def _add_root(r: str) -> None:
+            if r in DHATU_DATA and r not in seen_r:
+                seen_r.add(r)
+                matched_roots.append(r)
+
+        # 1. Canonical irregular yak stem map (e.g. hū -> hu/hve, kri -> kṛ, dī -> dā, uc -> vac)
+        for r in _YAK_STEM_MAP.get(stem, ()):
+            _add_root(r)
+
+        # 2. Direct root in DHATU_DATA (e.g. gam -> gamyate, dṛś -> dṛśyate, paṭh -> paṭhyate)
+        _add_root(stem)
+
+        # 3. General 7.4.25 final short-vowel lengthening reversal (ū -> u, ī -> i)
+        if not matched_roots and len(stem) >= 2:
+            if stem.endswith('ū'):
+                _add_root(stem[:-1] + 'u')
+            elif stem.endswith('ī'):
+                _add_root(stem[:-1] + 'i')
+            elif stem.endswith('ri'):
+                _add_root(stem[:-2] + 'ṛ')
+
+        if not matched_roots:
+            continue
+
+        for idx_r, root in enumerate(matched_roots):
+            info = DHATU_DATA[root]
+            shifted = UPASARGA_MEANING_SHIFTS.get((upa_iast, root)) if upa_iast else None
+            # Prefer canonical irregular yak stem (e.g. uc -> vac, hū -> hu) over rare homonymic roots
+            canon_bonus = 0.015 if (idx_r == 0 and stem in _YAK_STEM_MAP) else 0.0
+            base_score = (0.97 if upa_iast is None else (0.96 if shifted else 0.93)) + canon_bonus
+            candidates.append({
+                'dhatu': root,
+                'dhatu_deva': iast_to_devanagari(root),
+                'gana': info['gana'],
+                'gana_name': GANA_NAMES.get(info['gana'], ''),
+                'meaning': info['meaning'],
+                'effective_meaning': shifted or info['meaning'],
+                'idiomatic_shift': bool(shifted),
+                'upasarga': upa_iast,
+                'upasarga_deva': upa_deva,
+                'upasarga_sense': upa_sense,
+                'lakara': lakara,
+                'pada': 'ātmanepada',
+                'voice': 'karmaṇi',
+                'purusha': purusha,
+                'vacana': vacana,
+                'form': iast_remainder,
+                'form_deva': iast_to_devanagari(iast_remainder),
+                'stem': stem + 'ya',
+                'suffix': suf,
+                'match_type': 'passive_yak',
+                'morph_score': base_score,
+            })
+        if candidates:
+            break
+    return candidates
+
+
+# ── Aorist (luṅ: ciṇ passive aorist, s/iṣ-aorist, and canonical root/a-aorists) ──
+_CANONICAL_AORISTS: dict[str, tuple[str, str, str, str]] = {
+    # form -> (dhatu, pada, purusha, vacana)
+    'abhūt': ('bhū', 'parasmaipada', 'prathama', 'ekavacana'),
+    'abhūtām': ('bhū', 'parasmaipada', 'prathama', 'dvivacana'),
+    'abhūvan': ('bhū', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'abhūḥ': ('bhū', 'parasmaipada', 'madhyama', 'ekavacana'),
+    'abhūvam': ('bhū', 'parasmaipada', 'uttama', 'ekavacana'),
+    'adāt': ('dā', 'parasmaipada', 'prathama', 'ekavacana'),
+    'adātām': ('dā', 'parasmaipada', 'prathama', 'dvivacana'),
+    'aduḥ': ('dā', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'adhāt': ('dhā', 'parasmaipada', 'prathama', 'ekavacana'),
+    'adhuḥ': ('dhā', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'asthāt': ('sthā', 'parasmaipada', 'prathama', 'ekavacana'),
+    'asthuḥ': ('sthā', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'apāt': ('pā', 'parasmaipada', 'prathama', 'ekavacana'),
+    'agāt': ('gam', 'parasmaipada', 'prathama', 'ekavacana'),
+    'aguḥ': ('gam', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'agamat': ('gam', 'parasmaipada', 'prathama', 'ekavacana'),
+    'agaman': ('gam', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'avocat': ('vac', 'parasmaipada', 'prathama', 'ekavacana'),
+    'avocatām': ('vac', 'parasmaipada', 'prathama', 'dvivacana'),
+    'avocan': ('vac', 'parasmaipada', 'prathama', 'bahuvacana'),
+    'adrākṣīt': ('dṛś', 'parasmaipada', 'prathama', 'ekavacana'),
+    'adarśat': ('dṛś', 'parasmaipada', 'prathama', 'ekavacana'),
+    'alabdha': ('labh', 'ātmanepada', 'prathama', 'ekavacana'),
+    'akārṣīt': ('kṛ', 'parasmaipada', 'prathama', 'ekavacana'),
+    'akṛta': ('kṛ', 'ātmanepada', 'prathama', 'ekavacana'),
+    'anaiṣīt': ('nī', 'parasmaipada', 'prathama', 'ekavacana'),
+    'aśrauṣīt': ('śru', 'parasmaipada', 'prathama', 'ekavacana'),
+    'ajaiṣīt': ('ji', 'parasmaipada', 'prathama', 'ekavacana'),
+    'ajeṣṭa': ('ji', 'ātmanepada', 'prathama', 'ekavacana'),
+    'ajeṣṭi': ('ji', 'ātmanepada', 'prathama', 'ekavacana'),
+    'arautsit': ('rudh', 'parasmaipada', 'prathama', 'ekavacana'),
+    'arautsīt': ('rudh', 'parasmaipada', 'prathama', 'ekavacana'),
+    'abhaitsīt': ('bhid', 'parasmaipada', 'prathama', 'ekavacana'),
+    'acchaitsīt': ('chid', 'parasmaipada', 'prathama', 'ekavacana'),
+}
+
+_SIGMATIC_AORIST_SUFFIXES: tuple[tuple[str, str, str, str], ...] = (
+    # (suffix, pada, purusha, vacana)
+    ('iṣātām', 'ātmanepada', 'prathama', 'dvivacana'),
+    ('iṣṭām', 'parasmaipada', 'prathama', 'dvivacana'),
+    ('iṣata', 'ātmanepada', 'prathama', 'bahuvacana'),
+    ('iṣīt', 'parasmaipada', 'prathama', 'ekavacana'),
+    ('iṣuḥ', 'parasmaipada', 'prathama', 'bahuvacana'),
+    ('iṣīḥ', 'parasmaipada', 'madhyama', 'ekavacana'),
+    ('iṣam', 'parasmaipada', 'uttama', 'ekavacana'),
+    ('iṣṭa', 'ātmanepada', 'prathama', 'ekavacana'),
+    ('ṣātām', 'ātmanepada', 'prathama', 'dvivacana'),
+    ('sātām', 'ātmanepada', 'prathama', 'dvivacana'),
+    ('ṣṭām', 'parasmaipada', 'prathama', 'dvivacana'),
+    ('stām', 'parasmaipada', 'prathama', 'dvivacana'),
+    ('ṣata', 'ātmanepada', 'prathama', 'bahuvacana'),
+    ('sata', 'ātmanepada', 'prathama', 'bahuvacana'),
+    ('ṣīt', 'parasmaipada', 'prathama', 'ekavacana'),
+    ('sīt', 'parasmaipada', 'prathama', 'ekavacana'),
+    ('ṣuḥ', 'parasmaipada', 'prathama', 'bahuvacana'),
+    ('suḥ', 'parasmaipada', 'prathama', 'bahuvacana'),
+    ('ṣīḥ', 'parasmaipada', 'madhyama', 'ekavacana'),
+    ('sīḥ', 'parasmaipada', 'madhyama', 'ekavacana'),
+    ('ṣam', 'parasmaipada', 'uttama', 'ekavacana'),
+    ('sam', 'parasmaipada', 'uttama', 'ekavacana'),
+    ('ṣṭa', 'ātmanepada', 'prathama', 'ekavacana'),
+    ('ṣṭi', 'ātmanepada', 'prathama', 'ekavacana'),
+    ('sta', 'ātmanepada', 'prathama', 'ekavacana'),
+    ('īt', 'parasmaipada', 'prathama', 'ekavacana'),
+)
+
+
+def _reverse_gradation_roots(core: str) -> list[str]:
+    """Recover candidate DHATU_DATA roots by reversing vṛddhi/guṇa on ``core``."""
+    out: list[str] = []
+    seen: set[str] = set()
+
+    def _add(r: str) -> None:
+        if r in DHATU_DATA and r not in seen:
+            seen.add(r)
+            out.append(r)
+
+    _add(core)
+    # Reverse final -āy (e.g. adāyi -> dā, adhāyi -> dhā, asthāyi -> sthā)
+    if core.endswith('āy') and len(core) >= 3:
+        _add(core[:-1])
+    replacements = (
+        ('ār', 'ṛ'), ('ār', 'ṝ'), ('ar', 'ṛ'),
+        ('āv', 'ū'), ('āv', 'u'),
+        ('āy', 'ī'), ('āy', 'i'),
+        ('au', 'u'), ('au', 'ū'),
+        ('ai', 'i'), ('ai', 'ī'),
+        ('o', 'u'), ('o', 'ū'),
+        ('e', 'i'), ('e', 'ī'),
+        ('ā', 'a'),
+    )
+    for src, dst in replacements:
+        idx = core.find(src)
+        if idx != -1:
+            _add(core[:idx] + dst + core[idx + len(src):])
+    return out
+
+
+def _aorist_lun_lookup(
+    iast_remainder: str,
+    upa_iast: str | None,
+    upa_deva: str | None,
+    upa_sense: str,
+) -> list[dict[str, Any]]:
+    """Analyze Sanskrit aorist (luṅ): canonical forms, ciṇ passive aorist, and s/iṣ-aorist."""
+    candidates: list[dict[str, Any]] = []
+
+    def _emit(root: str, pada: str, purusha: str, vacana: str, subkind: str, voice: str = 'kartari') -> None:
+        info = DHATU_DATA[root]
+        shifted = UPASARGA_MEANING_SHIFTS.get((upa_iast, root)) if upa_iast else None
+        base_score = 0.97 if upa_iast is None else (0.96 if shifted else 0.93)
+        candidates.append({
+            'dhatu': root,
+            'dhatu_deva': iast_to_devanagari(root),
+            'gana': info['gana'],
+            'gana_name': GANA_NAMES.get(info['gana'], ''),
+            'meaning': info['meaning'],
+            'effective_meaning': shifted or info['meaning'],
+            'idiomatic_shift': bool(shifted),
+            'upasarga': upa_iast,
+            'upasarga_deva': upa_deva,
+            'upasarga_sense': upa_sense,
+            'lakara': 'luṅ',
+            'pada': pada,
+            'voice': voice,
+            'purusha': purusha,
+            'vacana': vacana,
+            'form': iast_remainder,
+            'form_deva': iast_to_devanagari(iast_remainder),
+            'stem': iast_remainder,
+            'suffix': subkind,
+            'aorist_kind': subkind,
+            'match_type': 'aorist_lun',
+            'morph_score': base_score,
+        })
+
+    # 1. Canonical root / a / s-aorist forms
+    if iast_remainder in _CANONICAL_AORISTS:
+        root, pada, purusha, vacana = _CANONICAL_AORISTS[iast_remainder]
+        if root in DHATU_DATA:
+            _emit(root, pada, purusha, vacana, 'aorist')
+            return candidates
+
+    # Require aṭ-augment 'a' (or ā-augment for vowel-initial roots)
+    if not iast_remainder.startswith(('a', 'ā')) or len(iast_remainder) < 4:
+        return candidates
+
+    unaug = iast_remainder[1:]
+
+    # 2. ciṇ passive aorist (Pāṇini 3.1.66): a- + vṛddhi/guṇa(root) + -i (3sg karmaṇi luṅ)
+    # e.g. abodhi -> budh, astāri -> stṛ/stṝ, akāri -> kṛ, adāyi -> dā
+    if iast_remainder.startswith('a') and unaug.endswith('i') and len(unaug) >= 3:
+        core = unaug[:-1]
+        for root in _reverse_gradation_roots(core):
+            _emit(root, 'ātmanepada', 'prathama', 'ekavacana', 'ciṇ passive aorist', voice='karmaṇi')
+        if candidates:
+            return candidates
+
+    # 3. Sigmatic (s / iṣ) aorist: a- + vṛddhi/guṇa(root) + sīt/ṣīt/ṣṭa/ṣṭi/iṣīt/...
+    for suf, pada, purusha, vacana in _SIGMATIC_AORIST_SUFFIXES:
+        if not unaug.endswith(suf) or len(unaug) <= len(suf):
+            continue
+        core = unaug[:-len(suf)]
+        roots = _reverse_gradation_roots(core)
+        for root in roots:
+            _emit(root, pada, purusha, vacana, 'sigmatic aorist')
+        if candidates:
+            return candidates
+
+    return candidates
+
+
 def _morphological_fallback(
     iast_remainder: str,
     upa_iast: str | None,
@@ -633,6 +972,30 @@ def trace(
                 cand['input_form_deva'] = iast_to_devanagari(norm)
                 raw_candidates.append(cand)
 
+    # 1c. Passive (karmaṇi / yak: -yate, -yata, -yatām, -yeta — e.g. hūyate -> hu, kriyate -> kṛ)
+    if not raw_candidates:
+        for upa_iast, upa_deva, upa_sense, rem in splits:
+            for cand in _passive_yak_lookup(rem, upa_iast, upa_deva, upa_sense):
+                dedup_key = (cand['dhatu'], upa_iast, cand['lakara'], cand['pada'], cand['purusha'], cand['vacana'])
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                cand['input_form'] = norm
+                cand['input_form_deva'] = iast_to_devanagari(norm)
+                raw_candidates.append(cand)
+
+    # 1d. Aorist (luṅ: ciṇ passive aorist, sigmatic s/iṣ-aorist, canonical root/a-aorists)
+    if not raw_candidates:
+        for upa_iast, upa_deva, upa_sense, rem in splits:
+            for cand in _aorist_lun_lookup(rem, upa_iast, upa_deva, upa_sense):
+                dedup_key = (cand['dhatu'], upa_iast, cand['lakara'], cand['pada'], cand['purusha'], cand['vacana'])
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                cand['input_form'] = norm
+                cand['input_form_deva'] = iast_to_devanagari(norm)
+                raw_candidates.append(cand)
+
     # 2. Reverse Pāṇinian morphological fallback if no exact index matches
     if not raw_candidates:
         for upa_iast, upa_deva, upa_sense, rem in splits:
@@ -659,6 +1022,10 @@ def trace(
         elif cand['match_type'] == 'periphrastic_lit':
             nic_tag = 'ṇic + ' if cand.get('is_causative') else ''
             primary_reason = f"periphrastic perfect ({nic_tag}ām + √{cand.get('auxiliary', 'bhū')} liṭ)"
+        elif cand['match_type'] == 'passive_yak':
+            primary_reason = f"karmaṇi passive (yak: √{cand['dhatu']} + ya)"
+        elif cand['match_type'] == 'aorist_lun':
+            primary_reason = f"Pāṇinian luṅ ({cand.get('aorist_kind', 'aorist')})"
         else:
             primary_reason = 'Pāṇinian suffix/stem match'
         reasons = [primary_reason]
@@ -685,7 +1052,10 @@ def trace(
     for cand, e_val in zip(top, exps):
         prob = round(e_val / total_exp, 4)
         # Calibrated confidence reflects both posterior share and morphological fidelity
-        tier_scale = 0.98 if cand['match_type'].startswith('exact') else (0.96 if cand['match_type'] == 'periphrastic_lit' else 0.78)
+        tier_scale = (
+            0.98 if cand['match_type'].startswith('exact')
+            else (0.96 if cand['match_type'] in ('periphrastic_lit', 'passive_yak', 'aorist_lun') else 0.78)
+        )
         conf = round(min(0.99, prob * tier_scale), 3)
         clean = {k: v for k, v in cand.items() if k != '_logit'}
         clean['probability'] = prob

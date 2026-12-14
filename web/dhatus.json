@@ -30833,6 +30833,2098 @@
           }
         }
       }
+    },
+    {
+      "id": "budh",
+      "iast": "budh",
+      "deva": "बुध्",
+      "gana": 1,
+      "ganaName": "bhvādi",
+      "ganaDeva": "भ्वादि",
+      "pada": "ubhayapada",
+      "meaning": "to know, to awaken",
+      "rootVowel": "u",
+      "lakaras": {
+        "laṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "bodha",
+          "stemDeva": "बोध",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "bodhati",
+                "deva": "बोधति",
+                "baseIast": "bodha",
+                "suffixIast": "ti",
+                "baseDeva": "बोध",
+                "suffixDeva": "ति"
+              },
+              "dvivacana": {
+                "iast": "bodhataḥ",
+                "deva": "बोधतः",
+                "baseIast": "bodha",
+                "suffixIast": "taḥ",
+                "baseDeva": "बोध",
+                "suffixDeva": "तः"
+              },
+              "bahuvacana": {
+                "iast": "bodhanti",
+                "deva": "बोधन्ति",
+                "baseIast": "bodha",
+                "suffixIast": "nti",
+                "baseDeva": "बोध",
+                "suffixDeva": "न्ति"
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "bodhasi",
+                "deva": "बोधसि",
+                "baseIast": "bodha",
+                "suffixIast": "si",
+                "baseDeva": "बोध",
+                "suffixDeva": "सि"
+              },
+              "dvivacana": {
+                "iast": "bodhathaḥ",
+                "deva": "बोधथः",
+                "baseIast": "bodha",
+                "suffixIast": "thaḥ",
+                "baseDeva": "बोध",
+                "suffixDeva": "थः"
+              },
+              "bahuvacana": {
+                "iast": "bodhatha",
+                "deva": "बोधथ",
+                "baseIast": "bodha",
+                "suffixIast": "tha",
+                "baseDeva": "बोध",
+                "suffixDeva": "थ"
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "bodhāmi",
+                "deva": "बोधामि",
+                "baseIast": "bodhāmi",
+                "suffixIast": "",
+                "baseDeva": "बोधामि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bodhāvaḥ",
+                "deva": "बोधावः",
+                "baseIast": "bodhāvaḥ",
+                "suffixIast": "",
+                "baseDeva": "बोधावः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bodhāmaḥ",
+                "deva": "बोधामः",
+                "baseIast": "bodhāmaḥ",
+                "suffixIast": "",
+                "baseDeva": "बोधामः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "laṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "bodha",
+          "stemDeva": "बोध",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "abodhat",
+                "deva": "अबोधत्",
+                "baseIast": "abodhat",
+                "suffixIast": "",
+                "baseDeva": "अबोधत्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "abodhatām",
+                "deva": "अबोधताम्",
+                "baseIast": "abodhatām",
+                "suffixIast": "",
+                "baseDeva": "अबोधताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "abodhan",
+                "deva": "अबोधन्",
+                "baseIast": "abodhan",
+                "suffixIast": "",
+                "baseDeva": "अबोधन्",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "abodhaḥ",
+                "deva": "अबोधः",
+                "baseIast": "abodhaḥ",
+                "suffixIast": "",
+                "baseDeva": "अबोधः",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "abodhatam",
+                "deva": "अबोधतम्",
+                "baseIast": "abodhatam",
+                "suffixIast": "",
+                "baseDeva": "अबोधतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "abodhata",
+                "deva": "अबोधत",
+                "baseIast": "abodhata",
+                "suffixIast": "",
+                "baseDeva": "अबोधत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "abodham",
+                "deva": "अबोधम्",
+                "baseIast": "abodham",
+                "suffixIast": "",
+                "baseDeva": "अबोधम्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "abodhāva",
+                "deva": "अबोधाव",
+                "baseIast": "abodhāva",
+                "suffixIast": "",
+                "baseDeva": "अबोधाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "abodhāma",
+                "deva": "अबोधाम",
+                "baseIast": "abodhāma",
+                "suffixIast": "",
+                "baseDeva": "अबोधाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "liṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "bodha",
+          "stemDeva": "बोध",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "bubodha",
+                "deva": "बुबोध",
+                "baseIast": "bubodha",
+                "suffixIast": "",
+                "baseDeva": "बुबोध",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bubudhatuḥ",
+                "deva": "बुबुधतुः",
+                "baseIast": "bubudhatuḥ",
+                "suffixIast": "",
+                "baseDeva": "बुबुधतुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bubudhuḥ",
+                "deva": "बुबुधुः",
+                "baseIast": "bubudhuḥ",
+                "suffixIast": "",
+                "baseDeva": "बुबुधुः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "buboddha",
+                "deva": "बुबोद्ध",
+                "baseIast": "buboddha",
+                "suffixIast": "",
+                "baseDeva": "बुबोद्ध",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bubudhathuḥ",
+                "deva": "बुबुधथुः",
+                "baseIast": "bubudhathuḥ",
+                "suffixIast": "",
+                "baseDeva": "बुबुधथुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bubudha",
+                "deva": "बुबुध",
+                "baseIast": "bubudha",
+                "suffixIast": "",
+                "baseDeva": "बुबुध",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "bubodha",
+                "deva": "बुबोध",
+                "baseIast": "bubodha",
+                "suffixIast": "",
+                "baseDeva": "बुबोध",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bubudhva",
+                "deva": "बुबुध्व",
+                "baseIast": "bubudhva",
+                "suffixIast": "",
+                "baseDeva": "बुबुध्व",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bubudhma",
+                "deva": "बुबुध्म",
+                "baseIast": "bubudhma",
+                "suffixIast": "",
+                "baseDeva": "बुबुध्म",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "lṛṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "bodha",
+          "stemDeva": "बोध",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "botsyati",
+                "deva": "बोत्स्यति",
+                "baseIast": "botsyati",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यति",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "botsyataḥ",
+                "deva": "बोत्स्यतः",
+                "baseIast": "botsyataḥ",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यतः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "botsyanti",
+                "deva": "बोत्स्यन्ति",
+                "baseIast": "botsyanti",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यन्ति",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "botsyasi",
+                "deva": "बोत्स्यसि",
+                "baseIast": "botsyasi",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यसि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "botsyathaḥ",
+                "deva": "बोत्स्यथः",
+                "baseIast": "botsyathaḥ",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यथः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "botsyatha",
+                "deva": "बोत्स्यथ",
+                "baseIast": "botsyatha",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यथ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "botsyāmi",
+                "deva": "बोत्स्यामि",
+                "baseIast": "botsyāmi",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यामि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "botsyāvaḥ",
+                "deva": "बोत्स्यावः",
+                "baseIast": "botsyāvaḥ",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यावः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "botsyāmaḥ",
+                "deva": "बोत्स्यामः",
+                "baseIast": "botsyāmaḥ",
+                "suffixIast": "",
+                "baseDeva": "बोत्स्यामः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "loṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "bodha",
+          "stemDeva": "बोध",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "bodhatu",
+                "deva": "बोधतु",
+                "baseIast": "bodha",
+                "suffixIast": "tu",
+                "baseDeva": "बोध",
+                "suffixDeva": "तु"
+              },
+              "dvivacana": {
+                "iast": "bodhatām",
+                "deva": "बोधताम्",
+                "baseIast": "bodha",
+                "suffixIast": "tām",
+                "baseDeva": "बोध",
+                "suffixDeva": "ताम्"
+              },
+              "bahuvacana": {
+                "iast": "bodhantu",
+                "deva": "बोधन्तु",
+                "baseIast": "bodha",
+                "suffixIast": "ntu",
+                "baseDeva": "बोध",
+                "suffixDeva": "न्तु"
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "bodha",
+                "deva": "बोध",
+                "baseIast": "bodha",
+                "suffixIast": "",
+                "baseDeva": "बोध",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bodhatam",
+                "deva": "बोधतम्",
+                "baseIast": "bodha",
+                "suffixIast": "tam",
+                "baseDeva": "बोध",
+                "suffixDeva": "तम्"
+              },
+              "bahuvacana": {
+                "iast": "bodhata",
+                "deva": "बोधत",
+                "baseIast": "bodha",
+                "suffixIast": "ta",
+                "baseDeva": "बोध",
+                "suffixDeva": "त"
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "bodhāni",
+                "deva": "बोधानि",
+                "baseIast": "bodhāni",
+                "suffixIast": "",
+                "baseDeva": "बोधानि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bodhāva",
+                "deva": "बोधाव",
+                "baseIast": "bodhāva",
+                "suffixIast": "",
+                "baseDeva": "बोधाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bodhāma",
+                "deva": "बोधाम",
+                "baseIast": "bodhāma",
+                "suffixIast": "",
+                "baseDeva": "बोधाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "vidhiliṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "bodha",
+          "stemDeva": "बोध",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "bodhet",
+                "deva": "बोधेत्",
+                "baseIast": "bodhet",
+                "suffixIast": "",
+                "baseDeva": "बोधेत्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bodhetām",
+                "deva": "बोधेताम्",
+                "baseIast": "bodhetām",
+                "suffixIast": "",
+                "baseDeva": "बोधेताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bodheyuḥ",
+                "deva": "बोधेयुः",
+                "baseIast": "bodheyuḥ",
+                "suffixIast": "",
+                "baseDeva": "बोधेयुः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "bodheḥ",
+                "deva": "बोधेः",
+                "baseIast": "bodheḥ",
+                "suffixIast": "",
+                "baseDeva": "बोधेः",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bodhetam",
+                "deva": "बोधेतम्",
+                "baseIast": "bodhetam",
+                "suffixIast": "",
+                "baseDeva": "बोधेतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bodheta",
+                "deva": "बोधेत",
+                "baseIast": "bodheta",
+                "suffixIast": "",
+                "baseDeva": "बोधेत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "bodheyam",
+                "deva": "बोधेयम्",
+                "baseIast": "bodheyam",
+                "suffixIast": "",
+                "baseDeva": "बोधेयम्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "bodheva",
+                "deva": "बोधेव",
+                "baseIast": "bodheva",
+                "suffixIast": "",
+                "baseDeva": "बोधेव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "bodhema",
+                "deva": "बोधेम",
+                "baseIast": "bodhema",
+                "suffixIast": "",
+                "baseDeva": "बोधेम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stṛ",
+      "iast": "stṛ",
+      "deva": "स्तृ",
+      "gana": 5,
+      "ganaName": "svādi",
+      "ganaDeva": "स्वादि",
+      "pada": "ubhayapada",
+      "meaning": "ācchādane",
+      "rootVowel": "ṛ",
+      "lakaras": {
+        "laṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṛno",
+          "stemDeva": "स्तृनो",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "stṛnoti",
+                "deva": "स्तृनोति",
+                "baseIast": "stṛno",
+                "suffixIast": "ti",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "ति"
+              },
+              "dvivacana": {
+                "iast": "stṛnutaḥ",
+                "deva": "स्तृनुतः",
+                "baseIast": "stṛnutaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुतः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnvanti",
+                "deva": "स्तृन्वन्ति",
+                "baseIast": "stṛnvanti",
+                "suffixIast": "",
+                "baseDeva": "स्तृन्वन्ति",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "stṛnosi",
+                "deva": "स्तृनोसि",
+                "baseIast": "stṛno",
+                "suffixIast": "si",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "सि"
+              },
+              "dvivacana": {
+                "iast": "stṛnuthaḥ",
+                "deva": "स्तृनुथः",
+                "baseIast": "stṛnuthaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुथः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnutha",
+                "deva": "स्तृनुथ",
+                "baseIast": "stṛnutha",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुथ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "stṛnomi",
+                "deva": "स्तृनोमि",
+                "baseIast": "stṛno",
+                "suffixIast": "mi",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "मि"
+              },
+              "dvivacana": {
+                "iast": "stṛnuvaḥ",
+                "deva": "स्तृनुवः",
+                "baseIast": "stṛnuvaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुवः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnumaḥ",
+                "deva": "स्तृनुमः",
+                "baseIast": "stṛnumaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुमः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "laṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṛno",
+          "stemDeva": "स्तृनो",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "astṛnot",
+                "deva": "अस्तृनोत्",
+                "baseIast": "astṛnot",
+                "suffixIast": "",
+                "baseDeva": "अस्तृनोत्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "astṛnutām",
+                "deva": "अस्तृनुताम्",
+                "baseIast": "astṛnutām",
+                "suffixIast": "",
+                "baseDeva": "अस्तृनुताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "astṛnvan",
+                "deva": "अस्तृन्वन्",
+                "baseIast": "astṛnvan",
+                "suffixIast": "",
+                "baseDeva": "अस्तृन्वन्",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "astṛnoḥ",
+                "deva": "अस्तृनोः",
+                "baseIast": "astṛnoḥ",
+                "suffixIast": "",
+                "baseDeva": "अस्तृनोः",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "astṛnutam",
+                "deva": "अस्तृनुतम्",
+                "baseIast": "astṛnutam",
+                "suffixIast": "",
+                "baseDeva": "अस्तृनुतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "astṛnuta",
+                "deva": "अस्तृनुत",
+                "baseIast": "astṛnuta",
+                "suffixIast": "",
+                "baseDeva": "अस्तृनुत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "astṛnavam",
+                "deva": "अस्तृनवम्",
+                "baseIast": "astṛnavam",
+                "suffixIast": "",
+                "baseDeva": "अस्तृनवम्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "astṛnvāva",
+                "deva": "अस्तृन्वाव",
+                "baseIast": "astṛnvāva",
+                "suffixIast": "",
+                "baseDeva": "अस्तृन्वाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "astṛnvāma",
+                "deva": "अस्तृन्वाम",
+                "baseIast": "astṛnvāma",
+                "suffixIast": "",
+                "baseDeva": "अस्तृन्वाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "liṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṛno",
+          "stemDeva": "स्तृनो",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "tastāra",
+                "deva": "तस्तार",
+                "baseIast": "tastāra",
+                "suffixIast": "",
+                "baseDeva": "तस्तार",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "tastṛatuḥ",
+                "deva": "तस्तृअतुः",
+                "baseIast": "tastṛatuḥ",
+                "suffixIast": "",
+                "baseDeva": "तस्तृअतुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "tastṛuḥ",
+                "deva": "तस्तृउः",
+                "baseIast": "tastṛuḥ",
+                "suffixIast": "",
+                "baseDeva": "तस्तृउः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "tastārtha",
+                "deva": "तस्तार्थ",
+                "baseIast": "tastārtha",
+                "suffixIast": "",
+                "baseDeva": "तस्तार्थ",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "tastṛathuḥ",
+                "deva": "तस्तृअथुः",
+                "baseIast": "tastṛathuḥ",
+                "suffixIast": "",
+                "baseDeva": "तस्तृअथुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "tastṛa",
+                "deva": "तस्तृअ",
+                "baseIast": "tastṛa",
+                "suffixIast": "",
+                "baseDeva": "तस्तृअ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "tastāra",
+                "deva": "तस्तार",
+                "baseIast": "tastāra",
+                "suffixIast": "",
+                "baseDeva": "तस्तार",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "tastṛva",
+                "deva": "तस्तृव",
+                "baseIast": "tastṛva",
+                "suffixIast": "",
+                "baseDeva": "तस्तृव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "tastṛma",
+                "deva": "तस्तृम",
+                "baseIast": "tastṛma",
+                "suffixIast": "",
+                "baseDeva": "तस्तृम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "lṛṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṛno",
+          "stemDeva": "स्तृनो",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "starsyati",
+                "deva": "स्तर्स्यति",
+                "baseIast": "starsyati",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यति",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "starsyataḥ",
+                "deva": "स्तर्स्यतः",
+                "baseIast": "starsyataḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यतः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "starsyanti",
+                "deva": "स्तर्स्यन्ति",
+                "baseIast": "starsyanti",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यन्ति",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "starsyasi",
+                "deva": "स्तर्स्यसि",
+                "baseIast": "starsyasi",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यसि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "starsyathaḥ",
+                "deva": "स्तर्स्यथः",
+                "baseIast": "starsyathaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यथः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "starsyatha",
+                "deva": "स्तर्स्यथ",
+                "baseIast": "starsyatha",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यथ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "starsyāmi",
+                "deva": "स्तर्स्यामि",
+                "baseIast": "starsyāmi",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यामि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "starsyāvaḥ",
+                "deva": "स्तर्स्यावः",
+                "baseIast": "starsyāvaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यावः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "starsyāmaḥ",
+                "deva": "स्तर्स्यामः",
+                "baseIast": "starsyāmaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यामः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "loṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṛno",
+          "stemDeva": "स्तृनो",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "stṛnotu",
+                "deva": "स्तृनोतु",
+                "baseIast": "stṛno",
+                "suffixIast": "tu",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "तु"
+              },
+              "dvivacana": {
+                "iast": "stṛnutām",
+                "deva": "स्तृनुताम्",
+                "baseIast": "stṛnutām",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnvantu",
+                "deva": "स्तृन्वन्तु",
+                "baseIast": "stṛnvantu",
+                "suffixIast": "",
+                "baseDeva": "स्तृन्वन्तु",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "stṛnu",
+                "deva": "स्तृनु",
+                "baseIast": "stṛnu",
+                "suffixIast": "",
+                "baseDeva": "स्तृनु",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "stṛnutam",
+                "deva": "स्तृनुतम्",
+                "baseIast": "stṛnutam",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnuta",
+                "deva": "स्तृनुत",
+                "baseIast": "stṛnuta",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "stṛnavāni",
+                "deva": "स्तृनवानि",
+                "baseIast": "stṛnavāni",
+                "suffixIast": "",
+                "baseDeva": "स्तृनवानि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "stṛnavāva",
+                "deva": "स्तृनवाव",
+                "baseIast": "stṛnavāva",
+                "suffixIast": "",
+                "baseDeva": "स्तृनवाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnavāma",
+                "deva": "स्तृनवाम",
+                "baseIast": "stṛnavāma",
+                "suffixIast": "",
+                "baseDeva": "स्तृनवाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "vidhiliṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṛno",
+          "stemDeva": "स्तृनो",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "stṛnoyāt",
+                "deva": "स्तृनोयात्",
+                "baseIast": "stṛno",
+                "suffixIast": "yāt",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "यात्"
+              },
+              "dvivacana": {
+                "iast": "stṛnuyātām",
+                "deva": "स्तृनुयाताम्",
+                "baseIast": "stṛnuyātām",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुयाताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnuyuḥ",
+                "deva": "स्तृनुयुः",
+                "baseIast": "stṛnuyuḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुयुः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "stṛnoyāḥ",
+                "deva": "स्तृनोयाः",
+                "baseIast": "stṛno",
+                "suffixIast": "yāḥ",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "याः"
+              },
+              "dvivacana": {
+                "iast": "stṛnuyātam",
+                "deva": "स्तृनुयातम्",
+                "baseIast": "stṛnuyātam",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुयातम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnuyāta",
+                "deva": "स्तृनुयात",
+                "baseIast": "stṛnuyāta",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुयात",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "stṛnoyām",
+                "deva": "स्तृनोयाम्",
+                "baseIast": "stṛno",
+                "suffixIast": "yām",
+                "baseDeva": "स्तृनो",
+                "suffixDeva": "याम्"
+              },
+              "dvivacana": {
+                "iast": "stṛnuyāva",
+                "deva": "स्तृनुयाव",
+                "baseIast": "stṛnuyāva",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुयाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṛnuyāma",
+                "deva": "स्तृनुयाम",
+                "baseIast": "stṛnuyāma",
+                "suffixIast": "",
+                "baseDeva": "स्तृनुयाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stṝ",
+      "iast": "stṝ",
+      "deva": "स्तॄ",
+      "gana": 9,
+      "ganaName": "kryādi",
+      "ganaDeva": "क्र्यादि",
+      "pada": "ubhayapada",
+      "meaning": "ācchādane",
+      "rootVowel": "ṝ",
+      "lakaras": {
+        "laṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṝnā",
+          "stemDeva": "स्तॄना",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "stṝnāti",
+                "deva": "स्तॄनाति",
+                "baseIast": "stṝnā",
+                "suffixIast": "ti",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "ति"
+              },
+              "dvivacana": {
+                "iast": "stṝnītaḥ",
+                "deva": "स्तॄनीतः",
+                "baseIast": "stṝnītaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीतः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝniyanti",
+                "deva": "स्तॄनियन्ति",
+                "baseIast": "stṝniyanti",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनियन्ति",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "stṝnāsi",
+                "deva": "स्तॄनासि",
+                "baseIast": "stṝnā",
+                "suffixIast": "si",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "सि"
+              },
+              "dvivacana": {
+                "iast": "stṝnīthaḥ",
+                "deva": "स्तॄनीथः",
+                "baseIast": "stṝnīthaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीथः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝnītha",
+                "deva": "स्तॄनीथ",
+                "baseIast": "stṝnītha",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीथ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "stṝnāmi",
+                "deva": "स्तॄनामि",
+                "baseIast": "stṝnā",
+                "suffixIast": "mi",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "मि"
+              },
+              "dvivacana": {
+                "iast": "stṝnīvaḥ",
+                "deva": "स्तॄनीवः",
+                "baseIast": "stṝnīvaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीवः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝnīmaḥ",
+                "deva": "स्तॄनीमः",
+                "baseIast": "stṝnīmaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीमः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "laṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṝnā",
+          "stemDeva": "स्तॄना",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "astṝnāt",
+                "deva": "अस्तॄनात्",
+                "baseIast": "astṝnāt",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनात्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "astṝnītām",
+                "deva": "अस्तॄनीताम्",
+                "baseIast": "astṝnītām",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनीताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "astṝniyan",
+                "deva": "अस्तॄनियन्",
+                "baseIast": "astṝniyan",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनियन्",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "astṝnāḥ",
+                "deva": "अस्तॄनाः",
+                "baseIast": "astṝnāḥ",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनाः",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "astṝnītam",
+                "deva": "अस्तॄनीतम्",
+                "baseIast": "astṝnītam",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनीतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "astṝnīta",
+                "deva": "अस्तॄनीत",
+                "baseIast": "astṝnīta",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनीत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "astṝnām",
+                "deva": "अस्तॄनाम्",
+                "baseIast": "astṝnām",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनाम्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "astṝniyāva",
+                "deva": "अस्तॄनियाव",
+                "baseIast": "astṝniyāva",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनियाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "astṝniyāma",
+                "deva": "अस्तॄनियाम",
+                "baseIast": "astṝniyāma",
+                "suffixIast": "",
+                "baseDeva": "अस्तॄनियाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "liṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṝnā",
+          "stemDeva": "स्तॄना",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "tastāra",
+                "deva": "तस्तार",
+                "baseIast": "tastāra",
+                "suffixIast": "",
+                "baseDeva": "तस्तार",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "tastṝatuḥ",
+                "deva": "तस्तॄअतुः",
+                "baseIast": "tastṝatuḥ",
+                "suffixIast": "",
+                "baseDeva": "तस्तॄअतुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "tastṝuḥ",
+                "deva": "तस्तॄउः",
+                "baseIast": "tastṝuḥ",
+                "suffixIast": "",
+                "baseDeva": "तस्तॄउः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "tastārtha",
+                "deva": "तस्तार्थ",
+                "baseIast": "tastārtha",
+                "suffixIast": "",
+                "baseDeva": "तस्तार्थ",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "tastṝathuḥ",
+                "deva": "तस्तॄअथुः",
+                "baseIast": "tastṝathuḥ",
+                "suffixIast": "",
+                "baseDeva": "तस्तॄअथुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "tastṝa",
+                "deva": "तस्तॄअ",
+                "baseIast": "tastṝa",
+                "suffixIast": "",
+                "baseDeva": "तस्तॄअ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "tastāra",
+                "deva": "तस्तार",
+                "baseIast": "tastāra",
+                "suffixIast": "",
+                "baseDeva": "तस्तार",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "tastṝva",
+                "deva": "तस्तॄव",
+                "baseIast": "tastṝva",
+                "suffixIast": "",
+                "baseDeva": "तस्तॄव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "tastṝma",
+                "deva": "तस्तॄम",
+                "baseIast": "tastṝma",
+                "suffixIast": "",
+                "baseDeva": "तस्तॄम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "lṛṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṝnā",
+          "stemDeva": "स्तॄना",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "starsyati",
+                "deva": "स्तर्स्यति",
+                "baseIast": "starsyati",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यति",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "starsyataḥ",
+                "deva": "स्तर्स्यतः",
+                "baseIast": "starsyataḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यतः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "starsyanti",
+                "deva": "स्तर्स्यन्ति",
+                "baseIast": "starsyanti",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यन्ति",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "starsyasi",
+                "deva": "स्तर्स्यसि",
+                "baseIast": "starsyasi",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यसि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "starsyathaḥ",
+                "deva": "स्तर्स्यथः",
+                "baseIast": "starsyathaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यथः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "starsyatha",
+                "deva": "स्तर्स्यथ",
+                "baseIast": "starsyatha",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यथ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "starsyāmi",
+                "deva": "स्तर्स्यामि",
+                "baseIast": "starsyāmi",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यामि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "starsyāvaḥ",
+                "deva": "स्तर्स्यावः",
+                "baseIast": "starsyāvaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यावः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "starsyāmaḥ",
+                "deva": "स्तर्स्यामः",
+                "baseIast": "starsyāmaḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तर्स्यामः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "loṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṝnā",
+          "stemDeva": "स्तॄना",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "stṝnātu",
+                "deva": "स्तॄनातु",
+                "baseIast": "stṝnā",
+                "suffixIast": "tu",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "तु"
+              },
+              "dvivacana": {
+                "iast": "stṝnītām",
+                "deva": "स्तॄनीताम्",
+                "baseIast": "stṝnītām",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝniyantu",
+                "deva": "स्तॄनियन्तु",
+                "baseIast": "stṝniyantu",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनियन्तु",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "stṝnī",
+                "deva": "स्तॄनी",
+                "baseIast": "stṝnī",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनी",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "stṝnītam",
+                "deva": "स्तॄनीतम्",
+                "baseIast": "stṝnītam",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝnīta",
+                "deva": "स्तॄनीत",
+                "baseIast": "stṝnīta",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "stṝnāni",
+                "deva": "स्तॄनानि",
+                "baseIast": "stṝnā",
+                "suffixIast": "ni",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "नि"
+              },
+              "dvivacana": {
+                "iast": "stṝnāva",
+                "deva": "स्तॄनाव",
+                "baseIast": "stṝnā",
+                "suffixIast": "va",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "व"
+              },
+              "bahuvacana": {
+                "iast": "stṝnāma",
+                "deva": "स्तॄनाम",
+                "baseIast": "stṝnā",
+                "suffixIast": "ma",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "म"
+              }
+            }
+          }
+        },
+        "vidhiliṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "stṝnā",
+          "stemDeva": "स्तॄना",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "stṝnāyāt",
+                "deva": "स्तॄनायात्",
+                "baseIast": "stṝnā",
+                "suffixIast": "yāt",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "यात्"
+              },
+              "dvivacana": {
+                "iast": "stṝnīyātām",
+                "deva": "स्तॄनीयाताम्",
+                "baseIast": "stṝnīyātām",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीयाताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝnīyuḥ",
+                "deva": "स्तॄनीयुः",
+                "baseIast": "stṝnīyuḥ",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीयुः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "stṝnāyāḥ",
+                "deva": "स्तॄनायाः",
+                "baseIast": "stṝnā",
+                "suffixIast": "yāḥ",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "याः"
+              },
+              "dvivacana": {
+                "iast": "stṝnīyātam",
+                "deva": "स्तॄनीयातम्",
+                "baseIast": "stṝnīyātam",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीयातम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝnīyāta",
+                "deva": "स्तॄनीयात",
+                "baseIast": "stṝnīyāta",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीयात",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "stṝnāyām",
+                "deva": "स्तॄनायाम्",
+                "baseIast": "stṝnā",
+                "suffixIast": "yām",
+                "baseDeva": "स्तॄना",
+                "suffixDeva": "याम्"
+              },
+              "dvivacana": {
+                "iast": "stṝnīyāva",
+                "deva": "स्तॄनीयाव",
+                "baseIast": "stṝnīyāva",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीयाव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "stṝnīyāma",
+                "deva": "स्तॄनीयाम",
+                "baseIast": "stṝnīyāma",
+                "suffixIast": "",
+                "baseDeva": "स्तॄनीयाम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hve",
+      "iast": "hve",
+      "deva": "ह्वे",
+      "gana": 1,
+      "ganaName": "bhvādi",
+      "ganaDeva": "भ्वादि",
+      "pada": "ubhayapada",
+      "meaning": "spardhāyāṃ śabde ca",
+      "rootVowel": "a",
+      "lakaras": {
+        "laṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "hvea",
+          "stemDeva": "ह्वेअ",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "hveati",
+                "deva": "ह्वेअति",
+                "baseIast": "hvea",
+                "suffixIast": "ti",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "ति"
+              },
+              "dvivacana": {
+                "iast": "hveataḥ",
+                "deva": "ह्वेअतः",
+                "baseIast": "hvea",
+                "suffixIast": "taḥ",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "तः"
+              },
+              "bahuvacana": {
+                "iast": "hveanti",
+                "deva": "ह्वेअन्ति",
+                "baseIast": "hvea",
+                "suffixIast": "nti",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "न्ति"
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "hveasi",
+                "deva": "ह्वेअसि",
+                "baseIast": "hvea",
+                "suffixIast": "si",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "सि"
+              },
+              "dvivacana": {
+                "iast": "hveathaḥ",
+                "deva": "ह्वेअथः",
+                "baseIast": "hvea",
+                "suffixIast": "thaḥ",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "थः"
+              },
+              "bahuvacana": {
+                "iast": "hveatha",
+                "deva": "ह्वेअथ",
+                "baseIast": "hvea",
+                "suffixIast": "tha",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "थ"
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "hveāmi",
+                "deva": "ह्वेआमि",
+                "baseIast": "hveāmi",
+                "suffixIast": "",
+                "baseDeva": "ह्वेआमि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hveāvaḥ",
+                "deva": "ह्वेआवः",
+                "baseIast": "hveāvaḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेआवः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hveāmaḥ",
+                "deva": "ह्वेआमः",
+                "baseIast": "hveāmaḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेआमः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "laṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "hvea",
+          "stemDeva": "ह्वेअ",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "ahveat",
+                "deva": "अह्वेअत्",
+                "baseIast": "ahveat",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअत्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "ahveatām",
+                "deva": "अह्वेअताम्",
+                "baseIast": "ahveatām",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "ahvean",
+                "deva": "अह्वेअन्",
+                "baseIast": "ahvean",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअन्",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "ahveaḥ",
+                "deva": "अह्वेअः",
+                "baseIast": "ahveaḥ",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअः",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "ahveatam",
+                "deva": "अह्वेअतम्",
+                "baseIast": "ahveatam",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "ahveata",
+                "deva": "अह्वेअत",
+                "baseIast": "ahveata",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "ahveam",
+                "deva": "अह्वेअम्",
+                "baseIast": "ahveam",
+                "suffixIast": "",
+                "baseDeva": "अह्वेअम्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "ahveāva",
+                "deva": "अह्वेआव",
+                "baseIast": "ahveāva",
+                "suffixIast": "",
+                "baseDeva": "अह्वेआव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "ahveāma",
+                "deva": "अह्वेआम",
+                "baseIast": "ahveāma",
+                "suffixIast": "",
+                "baseDeva": "अह्वेआम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "liṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "hvea",
+          "stemDeva": "ह्वेअ",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "jahvea",
+                "deva": "जह्वेअ",
+                "baseIast": "jahvea",
+                "suffixIast": "",
+                "baseDeva": "जह्वेअ",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "jahveatuḥ",
+                "deva": "जह्वेअतुः",
+                "baseIast": "jahveatuḥ",
+                "suffixIast": "",
+                "baseDeva": "जह्वेअतुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "jahveuḥ",
+                "deva": "जह्वेउः",
+                "baseIast": "jahveuḥ",
+                "suffixIast": "",
+                "baseDeva": "जह्वेउः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "jahvetha",
+                "deva": "जह्वेथ",
+                "baseIast": "jahvetha",
+                "suffixIast": "",
+                "baseDeva": "जह्वेथ",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "jahveathuḥ",
+                "deva": "जह्वेअथुः",
+                "baseIast": "jahveathuḥ",
+                "suffixIast": "",
+                "baseDeva": "जह्वेअथुः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "jahvea",
+                "deva": "जह्वेअ",
+                "baseIast": "jahvea",
+                "suffixIast": "",
+                "baseDeva": "जह्वेअ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "jahvea",
+                "deva": "जह्वेअ",
+                "baseIast": "jahvea",
+                "suffixIast": "",
+                "baseDeva": "जह्वेअ",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "jahveva",
+                "deva": "जह्वेव",
+                "baseIast": "jahveva",
+                "suffixIast": "",
+                "baseDeva": "जह्वेव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "jahvema",
+                "deva": "जह्वेम",
+                "baseIast": "jahvema",
+                "suffixIast": "",
+                "baseDeva": "जह्वेम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "lṛṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "hvea",
+          "stemDeva": "ह्वेअ",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "hvesyati",
+                "deva": "ह्वेस्यति",
+                "baseIast": "hvesyati",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यति",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hvesyataḥ",
+                "deva": "ह्वेस्यतः",
+                "baseIast": "hvesyataḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यतः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hvesyanti",
+                "deva": "ह्वेस्यन्ति",
+                "baseIast": "hvesyanti",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यन्ति",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "hvesyasi",
+                "deva": "ह्वेस्यसि",
+                "baseIast": "hvesyasi",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यसि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hvesyathaḥ",
+                "deva": "ह्वेस्यथः",
+                "baseIast": "hvesyathaḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यथः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hvesyatha",
+                "deva": "ह्वेस्यथ",
+                "baseIast": "hvesyatha",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यथ",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "hvesyāmi",
+                "deva": "ह्वेस्यामि",
+                "baseIast": "hvesyāmi",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यामि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hvesyāvaḥ",
+                "deva": "ह्वेस्यावः",
+                "baseIast": "hvesyāvaḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यावः",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hvesyāmaḥ",
+                "deva": "ह्वेस्यामः",
+                "baseIast": "hvesyāmaḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेस्यामः",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "loṭ": {
+          "pada": "parasmaipada",
+          "stemIast": "hvea",
+          "stemDeva": "ह्वेअ",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "hveatu",
+                "deva": "ह्वेअतु",
+                "baseIast": "hvea",
+                "suffixIast": "tu",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "तु"
+              },
+              "dvivacana": {
+                "iast": "hveatām",
+                "deva": "ह्वेअताम्",
+                "baseIast": "hvea",
+                "suffixIast": "tām",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "ताम्"
+              },
+              "bahuvacana": {
+                "iast": "hveantu",
+                "deva": "ह्वेअन्तु",
+                "baseIast": "hvea",
+                "suffixIast": "ntu",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "न्तु"
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "hvea",
+                "deva": "ह्वेअ",
+                "baseIast": "hvea",
+                "suffixIast": "",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hveatam",
+                "deva": "ह्वेअतम्",
+                "baseIast": "hvea",
+                "suffixIast": "tam",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "तम्"
+              },
+              "bahuvacana": {
+                "iast": "hveata",
+                "deva": "ह्वेअत",
+                "baseIast": "hvea",
+                "suffixIast": "ta",
+                "baseDeva": "ह्वेअ",
+                "suffixDeva": "त"
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "hveāni",
+                "deva": "ह्वेआनि",
+                "baseIast": "hveāni",
+                "suffixIast": "",
+                "baseDeva": "ह्वेआनि",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hveāva",
+                "deva": "ह्वेआव",
+                "baseIast": "hveāva",
+                "suffixIast": "",
+                "baseDeva": "ह्वेआव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hveāma",
+                "deva": "ह्वेआम",
+                "baseIast": "hveāma",
+                "suffixIast": "",
+                "baseDeva": "ह्वेआम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        },
+        "vidhiliṅ": {
+          "pada": "parasmaipada",
+          "stemIast": "hvea",
+          "stemDeva": "ह्वेअ",
+          "forms": {
+            "prathama": {
+              "ekavacana": {
+                "iast": "hveet",
+                "deva": "ह्वेएत्",
+                "baseIast": "hveet",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएत्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hveetām",
+                "deva": "ह्वेएताम्",
+                "baseIast": "hveetām",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएताम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hveeyuḥ",
+                "deva": "ह्वेएयुः",
+                "baseIast": "hveeyuḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएयुः",
+                "suffixDeva": ""
+              }
+            },
+            "madhyama": {
+              "ekavacana": {
+                "iast": "hveeḥ",
+                "deva": "ह्वेएः",
+                "baseIast": "hveeḥ",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएः",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hveetam",
+                "deva": "ह्वेएतम्",
+                "baseIast": "hveetam",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएतम्",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hveeta",
+                "deva": "ह्वेएत",
+                "baseIast": "hveeta",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएत",
+                "suffixDeva": ""
+              }
+            },
+            "uttama": {
+              "ekavacana": {
+                "iast": "hveeyam",
+                "deva": "ह्वेएयम्",
+                "baseIast": "hveeyam",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएयम्",
+                "suffixDeva": ""
+              },
+              "dvivacana": {
+                "iast": "hveeva",
+                "deva": "ह्वेएव",
+                "baseIast": "hveeva",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएव",
+                "suffixDeva": ""
+              },
+              "bahuvacana": {
+                "iast": "hveema",
+                "deva": "ह्वेएम",
+                "baseIast": "hveema",
+                "suffixIast": "",
+                "baseDeva": "ह्वेएम",
+                "suffixDeva": ""
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
