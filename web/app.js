@@ -117,7 +117,7 @@ function renderGanaFilter() {
   for (const g of ganas) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `gana-chip${state.selectedGana === g ? ' active' : ''}`;
+    btn.className = `gana-btn${state.selectedGana === g ? ' active' : ''}`;
     btn.textContent = g === 'all' ? 'All' : `G${g}`;
     btn.title = g === 'all' ? 'All 10 gaṇas' : `Gaṇa ${g}`;
     btn.addEventListener('click', () => {
@@ -171,9 +171,11 @@ function renderHeader() {
   void els.heroDeva.offsetWidth;
   els.heroDeva.classList.add('hero-animate');
   els.heroTags.innerHTML = `
-    <span class="tag tag-root">Gaṇa ${d.gana} · ${d.ganaName}</span>
-    <span class="tag tag-stem">Stem · ${p.stemDeva || d.deva} (${p.stemIast || d.iast})</span>
-    <span class="tag tag-end">${p.pada}</span>
+    <span>Gaṇa ${d.gana} (${d.ganaName})</span>
+    <span class="root-meta-sep" aria-hidden="true">&middot;</span>
+    <span>Stem ${p.stemDeva || d.deva} (${p.stemIast || d.iast})</span>
+    <span class="root-meta-sep" aria-hidden="true">&middot;</span>
+    <span>${p.pada}</span>
   `;
 
   els.lakaraBar.innerHTML = '';
@@ -199,7 +201,7 @@ function renderDerivation() {
   const hasSplit = Boolean(form.suffixIast && form.baseIast);
   const steps = [];
   steps.push(`
-    <div class="morph-pill morph-root animate-morph" style="--step:0">
+    <div class="morph-step morph-root animate-morph" style="--step:0">
       <span class="m-label">Dhātu</span>
       <span class="m-deva">√${d.deva}</span>
       <span class="m-iast">${d.iast}</span>
@@ -209,7 +211,7 @@ function renderDerivation() {
   if (hasSplit) {
     steps.push(`<span class="morph-op animate-op" style="--step:0.5" aria-hidden="true">→</span>`);
     steps.push(`
-      <div class="morph-pill morph-stem animate-morph" style="--step:1">
+      <div class="morph-step morph-stem animate-morph" style="--step:1">
         <span class="m-label">Aṅga (Stem)</span>
         <span class="m-deva">${form.baseDeva}</span>
         <span class="m-iast">${form.baseIast}</span>
@@ -217,7 +219,7 @@ function renderDerivation() {
     `);
     steps.push(`<span class="morph-op animate-op" style="--step:1.5" aria-hidden="true">+</span>`);
     steps.push(`
-      <div class="morph-pill morph-end animate-morph" style="--step:2">
+      <div class="morph-step morph-end animate-morph" style="--step:2">
         <span class="m-label">Tiṅ</span>
         <span class="m-deva">${form.suffixDeva}</span>
         <span class="m-iast">-${form.suffixIast}</span>
@@ -227,7 +229,7 @@ function renderDerivation() {
 
   steps.push(`<span class="morph-op animate-op" style="--step:${hasSplit ? 2.5 : 0.5}" aria-hidden="true">=</span>`);
   steps.push(`
-    <div class="morph-pill morph-result animate-morph" style="--step:${hasSplit ? 3 : 1}">
+    <div class="morph-step morph-result animate-morph" style="--step:${hasSplit ? 3 : 1}">
       <span class="m-label">Rūpa</span>
       <span class="m-deva">${form.deva}</span>
       <span class="m-iast">${form.iast}</span>
@@ -506,7 +508,7 @@ function renderTraceResults() {
   if (!form) {
     const empty = document.createElement('div');
     empty.className = 'trace-empty';
-    empty.textContent = 'Enter a Sanskrit verb form above (or click a sample) to trace its Dhātu root.';
+    empty.textContent = 'Enter a verb form or pick an example above.';
     outEl.appendChild(empty);
     return;
   }
@@ -551,22 +553,23 @@ function renderTraceResults() {
     meaning.className = 'trace-meaning';
     meaning.textContent = hit.effectiveMeaning;
 
-    const tags = document.createElement('div');
-    tags.className = 'trace-tags';
+    const metaRow = document.createElement('div');
+    metaRow.className = 'trace-meta-row';
     const lkMeta = state.data?.lakaraMeta?.[hit.lakara];
-    const tagList = [
-      { text: `${hit.lakara}${lkMeta ? ` · ${lkMeta.en}` : ''}`, cls: 'is-green' },
-      { text: `${hit.purusha} · ${hit.vacana}`, cls: 'is-blue' },
-      { text: `Gaṇa ${hit.gana} (${hit.ganaName})`, cls: '' },
-      { text: hit.pada, cls: '' },
-    ];
-    if (hit.idiomaticShift) tagList.push({ text: 'Idiomatic upasarga shift', cls: 'is-green' });
-    tagList.forEach(({ text, cls }) => {
-      const span = document.createElement('span');
-      span.className = `trace-tag ${cls}`.trim();
-      span.textContent = text;
-      tags.appendChild(span);
-    });
+    const metaText = document.createElement('span');
+    metaText.textContent = [
+      `${hit.lakara}${lkMeta ? ` (${lkMeta.en})` : ''}`,
+      `${hit.purusha} · ${hit.vacana}`,
+      `Gaṇa ${hit.gana} (${hit.ganaName})`,
+      hit.pada,
+    ].join(' · ');
+    metaRow.appendChild(metaText);
+    if (hit.idiomaticShift) {
+      const badge = document.createElement('span');
+      badge.className = 'trace-exception';
+      badge.textContent = 'Idiomatic upasarga shift';
+      metaRow.appendChild(badge);
+    }
 
     const foot = document.createElement('div');
     foot.className = 'trace-result-foot';
@@ -575,11 +578,7 @@ function renderTraceResults() {
     reasons.className = 'trace-reasons';
     reasons.textContent = hit.reasons.join(' · ');
 
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.className = 'trace-open-btn';
-    openBtn.textContent = 'Open in Matrix →';
-    openBtn.addEventListener('click', () => {
+    const openInMatrix = () => {
       state.dhatuId = hit.dhatuId;
       state.lakara = hit.lakara;
       state.selectedSlot = `${hit.purusha}:${hit.vacana}`;
@@ -588,10 +587,29 @@ function renderTraceResults() {
       renderHeader();
       renderDerivation();
       renderMatrix();
+    };
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'trace-open-btn';
+    openBtn.textContent = 'Open in Matrix →';
+    openBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openInMatrix();
+    });
+
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.addEventListener('click', openInMatrix);
+    card.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openInMatrix();
+      }
     });
 
     foot.append(reasons, openBtn);
-    card.append(top, meaning, tags, foot);
+    card.append(top, meaning, metaRow, foot);
     outEl.appendChild(card);
   });
 }
@@ -613,7 +631,7 @@ async function init() {
   document.getElementById('traceFormInput')?.addEventListener('input', renderTraceResults);
   document.getElementById('traceContextInput')?.addEventListener('input', renderTraceResults);
 
-  for (const chip of document.querySelectorAll('.trace-chip')) {
+  for (const chip of document.querySelectorAll('.trace-example-btn')) {
     chip.addEventListener('click', () => {
       const f = document.getElementById('traceFormInput');
       const c = document.getElementById('traceContextInput');
